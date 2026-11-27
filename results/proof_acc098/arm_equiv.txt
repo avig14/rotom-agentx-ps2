@@ -1,0 +1,5 @@
+# python tools/arm_equiv.py   (seller.py sha256 b402d7aebcfb4dc01e065f9671291a366c7cedae2fc13ff2c06d28a0b805b144, 27 Nov 2026)
+default seller          51.83
+override acc_next 0.98  51.83   identical per negotiation to default: True
+override acc_next 1.0   52.04   (the old default)
+default differs from 1.0 in 32 of 210 negotiations

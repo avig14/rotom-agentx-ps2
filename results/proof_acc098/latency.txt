@@ -1,0 +1,10 @@
+# python tools/latency.py   (seller.py sha256 b402d7aebcfb4dc01e065f9671291a366c7cedae2fc13ff2c06d28a0b805b144, 27 Nov 2026, nothing else running)
+# time spent inside Seller.respond only, kit default run (seed 0, 210 negotiations). A second run gave mean 0.152 ms, p99 0.283 ms.
+turns 1612
+mean  0.154 ms
+p50   0.156 ms
+p95   0.252 ms
+p99   0.293 ms
+max   0.538 ms
+score 51.83
+turns per negotiation 7.68

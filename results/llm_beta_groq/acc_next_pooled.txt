@@ -1,0 +1,13 @@
+zero-case neg-002 hard_bargainer limit 1064 floor 1125 infeasible | 0.98 ended buyer_walk | 1.0 ended buyer_walk
+zero-case neg-004 polite_haggler limit 2354 floor 2137 FEASIBLE | 0.98 ended deal | 1.0 ended buyer_walk
+zero-case neg-006 basket_changer limit 14855 floor 13285 FEASIBLE | 0.98 ended buyer_walk | 1.0 ended buyer_walk
+zero-case neg-008 hard_bargainer limit 1066 floor 1124 infeasible | 0.98 ended buyer_walk | 1.0 ended buyer_walk
+dataset                      n  0.98-1.0
+gemini-3.1-flash-lite s0    26    +10.62
+gemini-3.5-flash-lite s1    20     -2.03
+groq 120b s0                 5     +1.54
+groq 120b s1                10    +16.08
+groq 20b s0                  5    -11.03
+groq qwen s0                 5    +14.42
+groq qwen strict s2         10    +11.54
+POOLED n=81 mean +6.62 CI [+0.89, +12.77]  better/equal/worse 24/39/18

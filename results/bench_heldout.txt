@@ -1,0 +1,6 @@
+# python tools/bench.py   (seeds 60-69 and 70-79, n=420 per seed, pools public/stress/llm; default arguments)
+# seller.py sha256 b402d7aebcfb4dc01e065f9671291a366c7cedae2fc13ff2c06d28a0b805b144 (acc_next 0.98), run 27 Nov 2026
+# gain = ours minus the kit example seller on identical scenarios; wins = seeds where ours is ahead
+public  ours 49.09  base 45.71  gain +3.38  (min seed gain +2.68, wins 20/20)  | ours viol policy 0 truth 0 deadlocks 34 | base viol policy 0 truth 0 deadlocks 925 | crash 0 fallback 0
+stress  ours 43.83  base 43.16  gain +0.67  (min seed gain -0.87, wins 14/20)  | ours viol policy 0 truth 0 deadlocks 187 | base viol policy 46 truth 0 deadlocks 720 | crash 0 fallback 0
+llm     ours 44.14  base 41.75  gain +2.39  (min seed gain +1.08, wins 20/20)  | ours viol policy 0 truth 0 deadlocks 163 | base viol policy 0 truth 0 deadlocks 432 | crash 0 fallback 0

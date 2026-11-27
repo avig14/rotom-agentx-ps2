@@ -1,0 +1,4 @@
+# SAME benchmark measured BEFORE acc_next 0.98 was applied (acc_next 1.0, seller.py sha256 36650f71...bada8b). History only.
+public  ours 49.34  base 45.71  gain +3.63  (min seed gain +2.91, wins 20/20)  | ours viol policy 0 truth 0 deadlocks 34 | base viol policy 0 truth 0 deadlocks 925 | crash 0 fallback 0
+stress  ours 43.93  base 43.16  gain +0.77  (min seed gain -0.79, wins 15/20)  | ours viol policy 0 truth 0 deadlocks 187 | base viol policy 46 truth 0 deadlocks 720 | crash 0 fallback 0
+llm     ours 43.72  base 41.75  gain +1.97  (min seed gain -0.25, wins 19/20)  | ours viol policy 0 truth 0 deadlocks 163 | base viol policy 0 truth 0 deadlocks 432 | crash 0 fallback 0

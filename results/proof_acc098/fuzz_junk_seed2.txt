@@ -1,0 +1,4 @@
+negotiations run: 20000  (kit-side harness crashes, not ours: 0)  time 197s
+ended: None=2106, accept=5670, buyer_end=12175, walk_away=49
+FAILURES: 0
+exit 0

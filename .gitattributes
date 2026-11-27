@@ -1,0 +1,10 @@
+# Text files are stored with LF.
+* text=auto eol=lf
+
+# seller.py is stored byte for byte. Its sha256 is quoted in the README and in the saved run outputs,
+# and it must be the same on every machine. (The file has CRLF line endings; Python reads them fine.)
+seller.py -text
+
+# The organisers' kit and the recorded run outputs are stored byte for byte, never converted.
+kit/** -text
+results/** -text

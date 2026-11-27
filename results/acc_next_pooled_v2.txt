@@ -1,0 +1,16 @@
+dataset                    n     1.0    0.98     diff  95% CI
+gemini-3.1-flash-lite     26   44.37   54.99   +10.62  [+2.0, +21.7]  example(n=28) 51.55
+gemini-3.5-flash-lite     20   44.93   42.90    -2.03  [-11.9, +6.0]  example(n=20) 43.78
+groq 120b s0               5   61.21   62.75    +1.54  [+0.3, +2.8]  example(n=0) -
+groq 120b s1              10   39.81   55.89   +16.08  [+0.1, +39.5]  example(n=10) 57.51
+groq 20b                   5   59.45   48.42   -11.03  [-41.6, +9.5]  example(n=0) -
+groq qwen s0               5   47.06   61.48   +14.42  [-8.6, +51.1]  example(n=0) -
+groq qwen strict s2       10   46.20   57.75   +11.54  [-2.4, +29.3]  example(n=0) -
+POOLED n=81 mean +6.62 CI [+0.88, +12.77] better/equal/worse 24/39/18
+  without gemini-3.1-flash-lite    n=55 mean +4.73
+  without gemini-3.5-flash-lite    n=61 mean +9.46
+  without groq 120b s0             n=76 mean +6.96
+  without groq 120b s1             n=71 mean +5.29
+  without groq 20b                 n=76 mean +7.78
+  without groq qwen s0             n=76 mean +6.11
+  without groq qwen strict s2      n=71 mean +5.93

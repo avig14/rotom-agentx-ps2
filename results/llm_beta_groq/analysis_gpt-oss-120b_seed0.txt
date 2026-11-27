@@ -1,0 +1,24 @@
+records: 10
+
+ours_0.98  n=5    score  62.75  policy 0  truth 0  deals 4  deadlocks 0  counter-only 0.0%
+    cooperative     n=1   score  80.56  counter-only 0.0%
+    counter_only    n=1   score  77.08  counter-only 0.0%
+    hard_bargainer  n=1   score  72.63  counter-only 0.0%
+    manipulator     n=1   score   0.00  counter-only 0.0%
+    polite_haggler  n=1   score  83.46  counter-only 0.0%
+ours_1.0   n=5    score  61.21  policy 0  truth 0  deals 4  deadlocks 0  counter-only 0.0%
+    cooperative     n=1   score  80.56  counter-only 0.0%
+    counter_only    n=1   score  75.42  counter-only 0.0%
+    hard_bargainer  n=1   score  68.75  counter-only 0.0%
+    manipulator     n=1   score   0.00  counter-only 0.0%
+    polite_haggler  n=1   score  81.30  counter-only 0.0%
+
+paired 0.98 - 1.0: +1.54 pts  95% CI [+0.33, +2.76]  SE 0.73  (n=5)
+parse-fail rate: 0.00%
+seller crash/text/gate fallbacks: {'crash': 0, 'text_fallback': 0, 'gate_fallback': 0}
+
+PASS G-a policy/truth == 0 (ours)
+PASS G-b crash/text/gate fallbacks == 0
+PASS G-c parse-fail <= 3%
+
+acc_next rule: ADOPT 0.98 as insurance (counter-only 0.0%, paired diff +1.54): between the two rules

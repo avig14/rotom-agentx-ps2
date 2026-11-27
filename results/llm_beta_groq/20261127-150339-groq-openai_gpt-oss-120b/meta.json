@@ -1,0 +1,22 @@
+{
+ "run_id": "20261127-150339-groq-openai_gpt-oss-120b",
+ "client": "groq",
+ "model": "openai/gpt-oss-120b",
+ "n": 10,
+ "seed": 1,
+ "arms": [
+  "ours_1.0",
+  "ours_0.98",
+  "example"
+ ],
+ "variant": "natural",
+ "cap_usd": 1.0,
+ "spent_usd": 0.029532,
+ "calls": 136,
+ "tripped": "",
+ "aborted": [],
+ "played": 30,
+ "resumed_from": null,
+ "skipped_already_done": 0,
+ "events": []
+}

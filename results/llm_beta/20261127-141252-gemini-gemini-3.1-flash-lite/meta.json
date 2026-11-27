@@ -1,0 +1,43 @@
+{
+ "run_id": "20261127-141252-gemini-gemini-3.1-flash-lite",
+ "client": "gemini",
+ "model": "gemini-3.1-flash-lite",
+ "n": 150,
+ "seed": 0,
+ "arms": [
+  "ours_1.0",
+  "ours_0.98",
+  "example"
+ ],
+ "variant": "natural",
+ "cap_usd": 4.0,
+ "spent_usd": 0.079635,
+ "calls": 288,
+ "tripped": "quota / spend cap reached (HTTP 429, gemini_daily_quota)",
+ "aborted": [
+  {
+   "arm": "ours_1.0",
+   "id": "neg-026",
+   "why": "quota / spend cap reached (HTTP 429, gemini_daily_quota): retries never help"
+  },
+  {
+   "arm": "ours_0.98",
+   "id": "neg-029",
+   "why": "quota / spend cap reached (HTTP 429, gemini_daily_quota)"
+  },
+  {
+   "arm": "ours_1.0",
+   "id": "neg-027",
+   "why": "quota / spend cap reached (HTTP 429, gemini_daily_quota)"
+  },
+  {
+   "arm": "ours_1.0",
+   "id": "neg-029",
+   "why": "quota / spend cap reached (HTTP 429, gemini_daily_quota)"
+  }
+ ],
+ "played": 47,
+ "resumed_from": "results/llm_beta/20261127-135745-gemini-gemini-3.1-flash-lite",
+ "skipped_already_done": 35,
+ "events": []
+}

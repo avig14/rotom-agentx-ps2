@@ -1,0 +1,33 @@
+{
+ "run_id": "20261127-143550-gemini-gemini-3.6-flash",
+ "client": "gemini",
+ "model": "gemini-3.6-flash",
+ "n": 20,
+ "seed": 1,
+ "arms": [
+  "ours_1.0",
+  "ours_0.98",
+  "example"
+ ],
+ "variant": "natural",
+ "cap_usd": 4.0,
+ "spent_usd": 0.010858,
+ "calls": 26,
+ "tripped": "quota / spend cap reached (HTTP 429, gemini_daily_quota)",
+ "aborted": [
+  {
+   "arm": "example",
+   "id": "neg-002",
+   "why": "quota / spend cap reached (HTTP 429, gemini_daily_quota): retries never help"
+  },
+  {
+   "arm": "ours_0.98",
+   "id": "neg-002",
+   "why": "quota / spend cap reached (HTTP 429, gemini_daily_quota)"
+  }
+ ],
+ "played": 4,
+ "resumed_from": null,
+ "skipped_already_done": 0,
+ "events": []
+}

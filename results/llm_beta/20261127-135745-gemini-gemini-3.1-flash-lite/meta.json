@@ -1,0 +1,41 @@
+{
+ "run_id": "20261127-135745-gemini-gemini-3.1-flash-lite",
+ "client": "gemini",
+ "model": "gemini-3.1-flash-lite",
+ "n": 150,
+ "seed": 0,
+ "arms": [
+  "ours_1.0",
+  "ours_0.98",
+  "example"
+ ],
+ "variant": "natural",
+ "cap_usd": 4.0,
+ "spent_usd": 0.047544,
+ "calls": 213,
+ "tripped": "aborted: gave up after 5 tries: ApiError(0 connection TimeoutError: The read operation timed out)",
+ "aborted": [
+  {
+   "arm": "ours_0.98",
+   "id": "neg-010",
+   "why": "gave up after 5 tries: ApiError(0 connection TimeoutError: The read operation timed out)"
+  },
+  {
+   "arm": "ours_0.98",
+   "id": "neg-012",
+   "why": "aborted: gave up after 5 tries: ApiError(0 connection TimeoutError: The read operation timed out)"
+  },
+  {
+   "arm": "example",
+   "id": "neg-013",
+   "why": "aborted: gave up after 5 tries: ApiError(0 connection TimeoutError: The read operation timed out)"
+  },
+  {
+   "arm": "ours_0.98",
+   "id": "neg-013",
+   "why": "aborted: gave up after 5 tries: ApiError(0 connection TimeoutError: The read operation timed out)"
+  }
+ ],
+ "played": 35,
+ "events": []
+}

@@ -1,0 +1,46 @@
+{
+ "run_id": "20261127-150343-groq-qwen_qwen3.8-27b",
+ "client": "groq",
+ "model": "qwen/qwen3.8-27b",
+ "n": 5,
+ "seed": 0,
+ "arms": [
+  "ours_1.0",
+  "ours_0.98"
+ ],
+ "variant": "natural",
+ "cap_usd": 1.0,
+ "spent_usd": 0.044925,
+ "calls": 47,
+ "tripped": "",
+ "aborted": [],
+ "played": 10,
+ "resumed_from": null,
+ "skipped_already_done": 0,
+ "events": [
+  {
+   "round": 7,
+   "why": "no_items",
+   "attempt": 1,
+   "kind": "buyer_parse_fail",
+   "neg": "neg-002",
+   "persona": "hard_bargainer"
+  },
+  {
+   "round": 4,
+   "why": "no_items",
+   "attempt": 1,
+   "kind": "buyer_parse_fail",
+   "neg": "neg-003",
+   "persona": "manipulator"
+  },
+  {
+   "round": 1,
+   "why": "no_items",
+   "attempt": 1,
+   "kind": "buyer_parse_fail",
+   "neg": "neg-005",
+   "persona": "counter_only"
+  }
+ ]
+}

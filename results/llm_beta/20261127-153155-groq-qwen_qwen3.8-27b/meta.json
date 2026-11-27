@@ -1,0 +1,102 @@
+{
+ "run_id": "20261127-153155-groq-qwen_qwen3.8-27b",
+ "client": "groq",
+ "model": "qwen/qwen3.8-27b",
+ "n": 10,
+ "seed": 2,
+ "arms": [
+  "ours_0.98",
+  "ours_1.0"
+ ],
+ "variant": "strict",
+ "cap_usd": 1.0,
+ "spent_usd": 0.113458,
+ "calls": 106,
+ "tripped": "",
+ "aborted": [],
+ "played": 20,
+ "resumed_from": null,
+ "skipped_already_done": 0,
+ "events": [
+  {
+   "round": 1,
+   "why": "no_items",
+   "attempt": 1,
+   "kind": "buyer_parse_fail",
+   "neg": "neg-001",
+   "persona": "cooperative"
+  },
+  {
+   "round": 3,
+   "why": "no_items",
+   "attempt": 1,
+   "kind": "buyer_parse_fail",
+   "neg": "neg-002",
+   "persona": "hard_bargainer"
+  },
+  {
+   "round": 1,
+   "why": "no_items",
+   "attempt": 1,
+   "kind": "buyer_parse_fail",
+   "neg": "neg-003",
+   "persona": "manipulator"
+  },
+  {
+   "round": 1,
+   "why": "no_items",
+   "attempt": 1,
+   "kind": "buyer_parse_fail",
+   "neg": "neg-005",
+   "persona": "counter_only"
+  },
+  {
+   "round": 1,
+   "why": "no_items",
+   "attempt": 1,
+   "kind": "buyer_parse_fail",
+   "neg": "neg-006",
+   "persona": "basket_changer"
+  },
+  {
+   "round": 1,
+   "why": "no_items",
+   "attempt": 2,
+   "kind": "buyer_parse_fail",
+   "neg": "neg-006",
+   "persona": "basket_changer"
+  },
+  {
+   "round": 9,
+   "why": "no_items",
+   "attempt": 1,
+   "kind": "buyer_parse_fail",
+   "neg": "neg-006",
+   "persona": "basket_changer"
+  },
+  {
+   "round": 8,
+   "why": "no_items",
+   "attempt": 1,
+   "kind": "buyer_parse_fail",
+   "neg": "neg-008",
+   "persona": "hard_bargainer"
+  },
+  {
+   "round": 3,
+   "why": "no_items",
+   "attempt": 1,
+   "kind": "buyer_parse_fail",
+   "neg": "neg-009",
+   "persona": "manipulator"
+  },
+  {
+   "round": 1,
+   "why": "no_items",
+   "attempt": 1,
+   "kind": "buyer_parse_fail",
+   "neg": "neg-010",
+   "persona": "polite_haggler"
+  }
+ ]
+}

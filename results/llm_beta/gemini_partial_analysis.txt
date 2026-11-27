@@ -1,0 +1,34 @@
+records: 82
+
+example    n=28   score  51.55  policy 0  truth 0  deals 21  deadlocks 0  counter-only 10.7%
+    basket_changer  n=4   score  49.17  counter-only 0.0%
+    cooperative     n=5   score  56.57  counter-only 20.0%
+    counter_only    n=4   score  28.34  counter-only 50.0%
+    hard_bargainer  n=5   score  55.74  counter-only 0.0%
+    manipulator     n=5   score  53.95  counter-only 0.0%
+    polite_haggler  n=5   score  60.39  counter-only 0.0%
+ours_0.98  n=28   score  54.01  policy 0  truth 0  deals 20  deadlocks 1  counter-only 3.6%
+    basket_changer  n=4   score  55.88  counter-only 0.0%
+    cooperative     n=5   score  33.51  counter-only 0.0%
+    counter_only    n=4   score  52.72  counter-only 25.0%
+    hard_bargainer  n=5   score  56.30  counter-only 0.0%
+    manipulator     n=5   score  60.02  counter-only 0.0%
+    polite_haggler  n=5   score  65.72  counter-only 0.0%
+ours_1.0   n=26   score  44.37  policy 0  truth 0  deals 15  deadlocks 1  counter-only 7.7%
+    basket_changer  n=4   score  21.61  counter-only 0.0%
+    cooperative     n=5   score  16.72  counter-only 0.0%
+    counter_only    n=4   score  54.26  counter-only 50.0%
+    hard_bargainer  n=4   score  53.92  counter-only 0.0%
+    manipulator     n=4   score  54.66  counter-only 0.0%
+    polite_haggler  n=5   score  66.44  counter-only 0.0%
+
+paired 0.98 - 1.0: +10.62 pts  95% CI [+2.21, +20.97]  SE 5.16  (n=26)
+parse-fail rate: 0.00%
+seller crash/text/gate fallbacks: {'crash': 0, 'text_fallback': 0, 'gate_fallback': 0}
+
+PASS G-a policy/truth == 0 (ours)
+PASS G-b crash/text/gate fallbacks == 0
+PASS G-c parse-fail <= 3%
+FAIL G-d ours >= 90% of example
+
+acc_next rule: ADOPT 0.98 as insurance (counter-only 7.7%, paired diff +10.62): between the two rules

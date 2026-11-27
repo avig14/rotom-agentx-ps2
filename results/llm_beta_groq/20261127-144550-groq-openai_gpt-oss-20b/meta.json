@@ -1,0 +1,27 @@
+{
+ "run_id": "20261127-144550-groq-openai_gpt-oss-20b",
+ "client": "groq",
+ "model": "openai/gpt-oss-20b",
+ "n": 5,
+ "seed": 0,
+ "arms": [
+  "ours_1.0",
+  "ours_0.98"
+ ],
+ "variant": "natural",
+ "cap_usd": 1.0,
+ "spent_usd": 0.000183,
+ "calls": 2,
+ "tripped": "aborted: request rejected, HTTP 400 invalid_request_error: Tool choice is none, but model called a tool",
+ "aborted": [
+  {
+   "arm": "ours_1.0",
+   "id": "neg-001",
+   "why": "request rejected, HTTP 400 invalid_request_error: Tool choice is none, but model called a tool"
+  }
+ ],
+ "played": 0,
+ "resumed_from": null,
+ "skipped_already_done": 0,
+ "events": []
+}

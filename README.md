@@ -80,7 +80,7 @@ All commands run from the repository root. The kit's own files are copied unchan
 ```
 python kit/evaluate.py --seller seller.py --no-baseline --log results/default_run.jsonl
 python kit/evaluate.py --seller kit/example_seller.py          # the baseline, for comparison
-python tools/gate.py --fast                                     # under a minute: skips the three slowest unit modules and the held-out benchmark
+python tools/gate.py --fast                                     # 1 to 2 minutes: skips the three slowest unit modules and the held-out benchmark
 python tools/gate.py --full                                     # 7 to 11 minutes depending on the machine: also the held-out benchmark
 python -m unittest discover -s tests -t . -p "test_*.py"        # all unit tests
 ```

@@ -321,7 +321,7 @@ cd "...\PS 2 Data (Seller Agent)\ps2-seller-agent"
 set PYTHONDONTWRITEBYTECODE=1
 python kit/evaluate.py --seller seller.py --no-baseline --log results/default_run.jsonl
 python kit/evaluate.py --seller kit/example_seller.py          # the baseline
-python tools/gate.py --fast          # under a minute (43 s on the test machine): skips the three slowest unit modules
+python tools/gate.py --fast          # 1 to 2 minutes (43 s to 132 s in our runs): skips the three slowest unit modules
 python tools/gate.py --full          # 7 to 11 minutes depending on the machine: also the held-out benchmark
 python -m unittest discover -s tests -t . -p "test_*.py"
 python tools/bench.py                # held-out, seeds 60-79

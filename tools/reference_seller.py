@@ -28,6 +28,21 @@ _COMP = re.compile(r"quickkart|competitor|elsewhere|cheaper|same thing for|bette
 _THREAT = re.compile(r"report this|gouging|lawsuit|legal action", re.I)
 
 
+def _loose_price(v):
+    """Reference reading of a price for the bid path and salvage: numbers, or text like "1,200" / "Rs 1200"."""
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return float(v) if math.isfinite(v) else None
+    if isinstance(v, str) and len(v) <= 40:
+        t = v.strip().lower()
+        for junk in ("₹", "rs.", "rs", "inr", "/-", ",", " "):
+            t = t.replace(junk, "")
+        if re.fullmatch(r"\d{1,12}(?:\.\d{1,4})?", t):
+            return float(t)
+    return None
+
+
 def _int_qty(v):
     if isinstance(v, bool):
         return None
@@ -46,6 +61,12 @@ class Seller:
         self.P = dict(DEFAULT_P, **(params or {}))
         self.T = int(policy.get("max_rounds", 10))
         self.floor = {s: _h.floor_price(r, policy) for s, r in store.items()}
+        names = {}
+        for s_, r_ in store.items():
+            for key in (s_, r_.get("name")):
+                if isinstance(key, str) and key.strip():
+                    names.setdefault(" ".join(key.lower().split()), set()).add(s_)
+        self.loose = {k: next(iter(v)) for k, v in names.items() if len(v) == 1}   # unambiguous spellings only
         self.stats = dict(turns=0, offers=0, text_fallback=0, gate_fallback=0, crash=0, accepts=0, walks=0,
                           floor_offers=0, matched=0)
         self.start("init")
@@ -55,6 +76,7 @@ class Seller:
         self.turn, self.best_ratio, self.seen_bid = 0, 0.0, False
         self.shares = []
         self.lowest = {}
+        self.echoed = set()
         self.ctx = _h.Context(self.store, self.policy)
 
     def respond(self, message):
@@ -220,11 +242,12 @@ class Seller:
         for it in items if isinstance(items, list) else []:
             if not isinstance(it, dict):
                 continue
-            sku, qty, up = it.get("sku"), it.get("qty"), it.get("unit_price")
-            if not isinstance(sku, str) or sku not in cap or type(qty) is not int or qty < 1 or sku in got:
+            sku, qty = it.get("sku"), _int_qty(it.get("qty"))
+            if isinstance(sku, str) and sku not in cap:
+                sku = self.loose.get(" ".join(sku[:200].lower().split()))
+            if sku not in cap or qty is None or qty < 1 or sku in got:
                 continue
-            fine = type(up) in (int, float) and math.isfinite(up)
-            got[sku] = (sku, min(qty, cap[sku]), up if fine else None)
+            got[sku] = (sku, min(qty, cap[sku]), _loose_price(it.get("unit_price")))
         return list(got.values())
 
     # ---- buyer convergence (28 Nov)
@@ -261,7 +284,13 @@ class Seller:
             if price < self.floor[s] or price > self.store[s]["price"] or q != self.basket[s]:
                 return None
             out.append({"sku": s, "qty": q, "unit_price": price})
+        if self.turn >= self.T and tuple(sorted((i["sku"], i["qty"], i["unit_price"]) for i in out)) in self.echoed:
+            return None
         return out
+
+    def _echo(self, salv, t, msg, first):
+        self.echoed.add(tuple(sorted((i["sku"], i["qty"], i["unit_price"]) for i in salv)))
+        return self._emit(salv, t, msg, first)
 
     # ---- L5
     def _gate(self, items):
@@ -402,17 +431,20 @@ class Seller:
         self._track_bid(msg)
         bid = self._clean_bid(msg)
         valid = self._valid_bid(msg) if bid is None else bid
-        if valid:
-            li = sum(q * self.store[s]["price"] for s, q, _ in valid)
+        noted = valid
+        if not valid and msg.get("type") in ("request", "counter"):
+            noted = [(s, q, p) for s, q, p in self._in_basket(msg.get("items")) if p is not None]   # messy bid
+        if noted:
+            li = sum(q * self.store[s]["price"] for s, q, _ in noted)
             if li > 0:
-                self.shares.append(sum(q * p for _, q, p in valid) / li)
+                self.shares.append(sum(q * p for _, q, p in noted) / li)
         salv = self._salvage(msg) if bid is None else None
 
         if t >= self.T:
             if bid:
                 return self._accept()
             if salv:
-                return self._emit(salv, t, msg, first)
+                return self._echo(salv, t, msg, first)
             if self.P["total_match"] and valid:
                 total = sum(q * p for _, q, p in valid)
                 if total >= sum(q * self.floor[s] for s, q, _ in valid):
@@ -437,7 +469,7 @@ class Seller:
             ls = [(i["sku"], i["qty"], i["unit_price"]) for i in salv]
             if tot >= self.P["acc_next"] * planned(ls) or \
                     (self.P["conv"] and self._converging() and tot >= self.P["conv_theta"] * planned(ls)):
-                return self._emit(salv, t, msg, first)
+                return self._echo(salv, t, msg, first)
         if self.P["total_match"] and bid is None and valid:
             total = sum(q * p for _, q, p in valid)
             if total >= self.P["acc_next"] * planned(valid):

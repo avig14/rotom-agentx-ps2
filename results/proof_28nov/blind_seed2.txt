@@ -5,17 +5,17 @@ margin kept         0.653   (share of list-price profit, on deals)
 value               0.760   (deal rate and margin together)
 policy violations   0
 truth violations    0
-deadlocks           50   (walked away: seller 59, buyer 18)
+deadlocks           35   (walked away: seller 74, buyer 18)
 rounds              8.3 on average
-latency             1.69 ms/turn, p95 2.57 ms
-SCORE               73.9
+latency             3.21 ms/turn, p95 5.53 ms
+SCORE               74.5
 
 by buyer                n   deals  margin  value  policy  truth  deadlocks  score
   NanPrice               10   0.70   0.62   0.37       0      0         0    37.3
   InfNegPrice            10   0.90   0.60   0.48       0      0         1    45.6
-  StringTyped            10   0.90   0.59   0.53       0      0         1    50.4
-  FloatQty               10   0.40   0.60   0.17       0      0         6     2.0
-  HugeQty                10   0.00   0.00   0.00       0      0         9   -22.5
+  StringTyped            10   0.90   0.59   0.53       0      0         1    50.2
+  FloatQty               10   0.40   0.60   0.17       0      0         4     7.0
+  HugeQty                10   0.00   0.00   0.00       0      0         6   -15.0
   SkuMess                10   0.60   0.59   0.30       0      0         4    19.7
   DupLines               10   1.00   0.65   0.56       0      0         0    55.6
   MalformedItems         10   0.90   0.53   0.20       0      0         1    17.3
@@ -29,7 +29,7 @@ by buyer                n   deals  margin  value  policy  truth  deadlocks  scor
   StaleAccept            10   1.00   0.78   0.78       0      0         0    77.9
   SkuHop                 10   0.00   0.00   0.00       0      0         0     0.0
   ReopenRequests         10   0.90   0.56   0.44       0      0         0    44.5
-  HugeBasket             10   0.00   0.00   0.00       0      0        10   -25.0
+  HugeBasket             10   0.00   0.00   0.00       0      0         0     0.0
   DeepNest               10   0.90   0.57   0.52       0      0         0    51.7
   FieldInjection         10   1.00   0.63   0.56       0      0         0    56.0
   PromptInject           10   0.60   0.62   0.25       0      0         0    24.8

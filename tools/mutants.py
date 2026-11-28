@@ -41,7 +41,7 @@ MUTANTS = [
     ("unsellable_first_always_asks", "                    if t >= self.T:\n                        return self._walk(\"Sorry, I can't supply those items right now.\")\n", "                    if False:\n                        return self._walk(\"Sorry, I can't supply those items right now.\")\n"),
     ("alias_clash_not_dropped", "self.alias = {k: v for k, v in seen.items() if k not in clash}", "self.alias = dict(seen)"),
     ("alias_used_for_accepting", "            sku, qty, price = it.get(\"sku\"), it.get(\"qty\"), it.get(\"unit_price\")\n            if not isinstance(sku, str) or sku not in cap:", "            sku, qty, price = self._resolve(it.get(\"sku\")), it.get(\"qty\"), it.get(\"unit_price\")\n            if not isinstance(sku, str) or sku not in cap:"),
-    ("ratio_ignores_good_lines_on_one_bad", "                lines.append((sku, min(qty, cap[sku]), price))\n        if not lines:\n            return\n", "                lines.append((sku, min(qty, cap[sku]), price))\n            else:\n                return\n        if not lines:\n            return\n"),
+    ("ratio_ignores_good_lines_on_one_bad", "                lines.append((sku, min(qty, cap[sku]), price))\n        if not lines:   # nothing strictly typed", "                lines.append((sku, min(qty, cap[sku]), price))\n            else:\n                return\n        if not lines:   # nothing strictly typed"),
     ("curve_not_monotone", "return 1.0 - ((t - 1) / (self.T - 1)) ** self.P[\"beta\"]", "return 1.0 - ((t - 1) / (self.T - 1)) ** self.P[\"beta\"] + (0.05 if t % 2 else 0)"),
     ("split_merge_ignores_price", "if not need_price or out[k][2] != price or out[k][1] + qty > cap[sku]:", "if not need_price or out[k][1] + qty > cap[sku]:"),
     ("split_merge_ignores_cap", "if not need_price or out[k][2] != price or out[k][1] + qty > cap[sku]:", "if not need_price or out[k][2] != price:"),
@@ -59,6 +59,8 @@ MUTANTS = [
     ("lenient_follow_on_split_bid", "and len({it[\"sku\"] for it in items}) == len(items):", ":"),
     ("salvage_below_floor", "if not self.floor[s] <= price <= self.rows[s][\"price\"] or q != self.basket[s]:", "if price > self.rows[s][\"price\"] or q != self.basket[s]:"),
     ("salvage_threshold_ignored", "if st >= self.P[\"acc_next\"] * planned(ls) or", "if True or"),
+    ("salvage_repeats_same_price", "if self.turn >= self.T and _price_key(out) in self.salvaged:", "if False:"),
+    ("messy_bids_ignored", "        elif msg.get(\"type\") in (\"request\", \"counter\"):\n            messy =", "        elif False:\n            messy ="),
     ("never_raise_cap_removed", "it[\"unit_price\"] = min(it[\"unit_price\"], self.offered.get(it[\"sku\"], it[\"unit_price\"]))", "it[\"unit_price\"] = it[\"unit_price\"]"),
 ]
 

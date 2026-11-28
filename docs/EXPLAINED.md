@@ -2,7 +2,7 @@
 
 Written 27 Nov 2026, updated the same evening after `acc_next` 0.98 was applied. Every number here was measured in this repo. Where something is NOT proven, it says so.
 
-> **Update, 28 Nov (branch `buyer-agent`).** The seller now also reads the buyer's bid path: a buyer whose bids climb in shrinking steps (or stall) gets its legal bid accepted at 95% of our price before it walks; the curve is faster (`beta` 0.45); a buyer stalled below our floor gets a walk-away instead of a deadlock; `throw in X for Rs 1` lines stay out of the basket; a bid spoiled only by junk lines gets its own prices offered back; our price never goes back up. Kit default run now 51.46, 321 tests. Why and the full proof: `docs/FINDINGS.md`, 28 Nov section. Sections 1-4 below describe the 27 Nov file unless they say otherwise.
+> **Update, 28 Nov (branch `buyer-agent`).** The seller now also reads the buyer's bid path: a buyer whose bids climb in shrinking steps (or stall) gets its legal bid accepted at 95% of our price before it walks; the curve is faster (`beta` 0.45); a buyer stalled below our floor gets a walk-away instead of a deadlock; `throw in X for Rs 1` lines stay out of the basket; a bid spoiled only by junk lines gets its own prices offered back; our price never goes back up. Kit default run now 51.45, 321 tests. Why and the full proof: `docs/FINDINGS.md`, 28 Nov section. Sections 1-4 below describe the 27 Nov file unless they say otherwise.
 Round 1 closes **30 Nov 2026, 11:59 PM IST** (my reading of a garbled table in the rules PDF; confirm the date on techfest.org). Nothing is submitted yet.
 
 ---
@@ -12,7 +12,7 @@ Round 1 closes **30 Nov 2026, 11:59 PM IST** (my reading of a garbled table in t
 - The contest: build a **seller agent** for a store. Hidden **buyer bots** (played by an LLM) haggle with it. Seller must close profitable deals, never break store policy, never say anything the store data does not support.
 - Our seller is **one Python file: `seller.py`**. 842 lines (28 Nov; 710 on 27 Nov). Standard library only (`math`, `re`, `sys`). **No LLM. No network. No API key.**
 - It follows fixed rules: start near list price, come down along a fixed curve, accept any legal bid that reaches 98% of the planned price (95% when the buyer is converging, 28 Nov), never go below the floor price, say only fixed safe sentences.
-- Score on the kit's default run: **51.46** on 28 Nov (51.83 on 27 Nov; kit example seller: 48.49). 0 policy violations, 0 truth violations, 1 deadlock (example seller: 21).
+- Score on the kit's default run: **51.45** on 28 Nov (51.83 on 27 Nov; kit example seller: 48.49). 0 policy violations, 0 truth violations, 1 deadlock (example seller: 21).
 - Testing, all on the shipped file: 302 unit tests, 43,000 fuzz runs, 16,538 attack negotiations, 3,000 blind red-team negotiations, 27 of 28 injected bugs caught (the 28th changes no behaviour). The seller needs no API. The test rig does: 232 negotiations were played against real LLM buyers (six cheap models on the Gemini and Groq APIs) with 0 policy and 0 truth violations.
 - **Not proven:** the score against the hidden judges' buyers. Against our six test models the 0.98 setting beat 1.0 by +6.6 points pooled, but two of seven test sets went the other way. See section 4.10.
 

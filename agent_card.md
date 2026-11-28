@@ -20,7 +20,7 @@ What this seller can negotiate, what it cannot, and what it will say. Every stat
 | Which products and how many (the bundle) | Starts from what the buyer asks for, capped to stock. Follows the buyer if the buyer drops a line or lowers a quantity, even when the counter also carries junk lines. Never adds products the buyer did not ask for, and does not put a "throw in X for ₹1" line in the basket |
 | When to close | Accepts the buyer's priced bid when it is legal and at least 98% of the price this seller would offer in that round, or 95% when the buyer's bids have stopped climbing much (it is at its limit and about to leave). A bid that is good except for junk lines gets its own prices offered back. At the last round it accepts any legal bid, and walks away from a buyer stuck below the floor instead of deadlocking |
 
-A legal bid means every line is a product we sell, quantity within stock, and each unit price between floor and list.
+A legal bid means every line is a product we sell, quantity within stock, and each unit price between floor and list. A bid written loosely (price as text such as "Rs 1,200", quantity as "2", or the product name instead of its code) is never accepted, because the deal would carry the buyer's raw values; it is read for the bid path, and a good one gets a clean offer at its own price.
 
 ## What it cannot negotiate (fixed by code)
 

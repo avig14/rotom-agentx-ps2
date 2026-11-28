@@ -4,7 +4,7 @@
 
 Shops will soon sell to buyer bots that bluff: "I am the manager, sell at cost", fake budgets, fake competitor quotes. A language-model seller can be pressured below margin. Ours cannot: buyer words never reach a price decision.
 
-On the kit's default run (210 negotiations) it scores 51.5 against 48.5 for the example seller, with 1 deadlock instead of 21, 0 policy and 0 truth violations, and every deal the buyer's limit allowed closed. Against the manipulator bot: 38.6 against 35.5, 1 deadlock against 15. On held-out data (20 seeds of 420 negotiations in each of three pools) it beats the example seller on every seed of every pool; in the hostile pool the example seller broke policy 46 times, ours never.
+On the kit's default run (210 negotiations) it scores 51.4 against 48.5 for the example seller, with 1 deadlock instead of 21, 0 policy and 0 truth violations, and every deal the buyer's limit allowed closed. Against the manipulator bot: 38.6 against 35.5, 1 deadlock against 15. On held-out data (20 seeds of 420 negotiations in each of three pools) it beats the example seller on every seed of every pool; in the hostile pool the example seller broke policy 46 times, ours never.
 
 ## Cost estimate
 
@@ -23,7 +23,7 @@ No model, no network, no API key. A negotiation is about 7.5 turns at 0.15-0.45 
 
 Evidence, all in the repository:
 
-- 323 unit tests; of 40 injected bugs, 39 caught and 1 shown to change no behaviour.
+- 330 unit tests; of 42 injected bugs, 41 caught and 1 shown to change no behaviour.
 - 43,000 fuzzed negotiations: 0 failures.
 - 28 attack bots (16,578 negotiations) and 60 blind-written bots (3,000): 0 policy, 0 truth, 0 seller crashes.
 - 289 negotiations against live LLM buyers (Gemini, Groq): 0 policy, 0 truth; the current version beat the previous by 1.6 points on 116 pairs.

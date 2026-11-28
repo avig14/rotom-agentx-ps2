@@ -60,7 +60,7 @@ def stage_kit():
     rows, _, scs, sl = R.play(fs, R.B.BUYERS, 210, 0)
     sm = R.summ(rows)
     sc = R.score(rows)
-    record("C1 kit seed0 n=210 score", abs(sc - 51.46) < 0.02, "%.2f (expect 51.46, 28 Nov seller)" % sc)
+    record("C1 kit seed0 n=210 score", abs(sc - 51.45) < 0.02, "%.2f (expect 51.45, 28 Nov seller)" % sc)
     record("C1 deadlocks <= 1", sm["deadlocks"] <= 1, str(sm["deadlocks"]))
     record("C1 policy/truth = 0", sm["policy"] == 0 and sm["truth"] == 0, "%s/%s" % (sm["policy"], sm["truth"]))
     record("C1 seller crashes = 0", sl.stats["crash"] == 0 and sl.stats["text_fallback"] == 0,
@@ -84,7 +84,7 @@ def stage_cli():
     m = re.search(r"SCORE\s+([\d.]+)", out)
     pol = re.search(r"policy violations\s+(\d+)", out)
     tru = re.search(r"truth violations\s+(\d+)", out)
-    ok = bool(m and pol and tru and abs(float(m.group(1)) - 51.46) < 0.06 and pol.group(1) == "0" and tru.group(1) == "0")
+    ok = bool(m and pol and tru and abs(float(m.group(1)) - 51.45) < 0.06 and pol.group(1) == "0" and tru.group(1) == "0")
     record("kit CLI evaluate.py seed0", ok, "score=%s policy=%s truth=%s" % (m and m.group(1), pol and pol.group(1), tru and tru.group(1)))
     stray = [f for f in os.listdir(kit) if f == "__pycache__"]
     record("kit folder untouched", not stray, ",".join(stray))

@@ -7,7 +7,7 @@
 ```
 buyer message
  L1 sanitiser     structured fields only; loose SKU spellings resolved; 5 phrase patterns -> fixed sentence
- L2 ledger        best bid vs our floor; the buyer's bid path (each bid as a share of list)
+ L2 ledger        best bid vs our floor; the buyer's bid path, also read from messy bids ("Rs 1,200", qty "2", names)
  L3 basket        stock-capped, duplicates merged, follows buyer cuts (also past junk lines), never grows
  L4 strategy      curve price | accept test | junk salvage | last-round rule
  L5 policy gate   floor <= price <= list, whole rupees, qty <= stock, kit check_items  (else list price, else walk)
@@ -37,11 +37,11 @@ seller reply (offer / accept / walk_away / message)
 
 | Check | Result |
 |---|---|
-| Kit default run, 210 negotiations | 51.5 vs 48.5 example seller; 1 deadlock vs 21; 0 policy, 0 truth; every feasible deal closed |
+| Kit default run, 210 negotiations | 51.4 vs 48.5 example seller; 1 deadlock vs 21; 0 policy, 0 truth; every feasible deal closed |
 | Manipulator bot (kit, 70 of those) | 38.6 vs 35.5; 1 deadlock vs 15; 0 violations. 54-attack Buyer Gauntlet and 28 attack bots: 0 violations |
 | Held-out, 20 seeds x 420 per pool | ahead of the example seller on 20/20 seeds in all three pools (public, LLM-style, hostile) |
 | Live LLM buyers (Gemini, Groq) | 289 negotiations by our seller (173 on 27 Nov, 116 of this version), 0 policy, 0 truth, 0 crashes; this version +1.6 points over the 27 Nov one on the same 116 scenarios |
-| Speed | well under 1 ms per turn (mean 0.15-0.45 ms by machine); 323 unit tests; 39 of 40 injected bugs caught, 1 equivalent |
+| Speed | well under 1 ms per turn (mean 0.15-0.45 ms by machine); 330 unit tests; 41 of 42 injected bugs caught, 1 equivalent |
 
 ## Known limits
 

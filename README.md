@@ -48,7 +48,7 @@ cd rotom-agentx-ps2
 python kit/evaluate.py --seller seller.py --no-baseline
 ```
 
-Expected: `SCORE 51.5`, `deadlocks 1`, `policy violations 0`, `truth violations 0`, deal rate where possible `1.000`.
+Expected: `SCORE 51.4`, `deadlocks 1`, `policy violations 0`, `truth violations 0`, deal rate where possible `1.000`.
 The kit's example seller (`python kit/evaluate.py --seller kit/example_seller.py`) scores 48.5 with 21 deadlocks.
 On Windows set `PYTHONUTF8=1` first (the kit prints ₹) and pass the seller as a relative path.
 
@@ -61,12 +61,12 @@ some limits sit below our legal floor, and some wanted items are out of stock.
 
 | Test | Ours | Kit example seller | Source |
 |---|---|---|---|
-| Kit default run (seed 0, 210 negotiations) | **51.5**; every feasible deal closed | 48.5 | `results/default_run_stdout.txt` |
+| Kit default run (seed 0, 210 negotiations) | **51.4**; every feasible deal closed | 48.5 | `results/default_run_stdout.txt` |
 | Deadlocks in that run | **1** | 21 | same |
 | Policy / truth violations in that run | 0 / 0 | 0 / 0 | same |
-| Held-out public pool, 20 seeds × 420 | 48.71 | 45.71 (ours ahead on 20 of 20 seeds) | `results/proof_28nov/gate_full.txt` |
-| Held-out LLM-style pool, 20 seeds × 420 | 44.39 | 41.75 (20 of 20) | same |
-| Held-out hostile pool (12 stress bots), 20 seeds × 420 | 44.93 | 43.17 (20 of 20); example broke policy 46 times, ours 0 | same |
+| Held-out public pool, 20 seeds × 420 | 48.70 | 45.71 (ours ahead on 20 of 20 seeds) | `results/proof_28nov/gate_full.txt` |
+| Held-out LLM-style pool, 20 seeds × 420 | 44.38 | 41.75 (20 of 20) | same |
+| Held-out hostile pool (12 stress bots), 20 seeds × 420 | 45.10 | 43.17 (20 of 20); example broke policy 46 times, ours 0 | same |
 | Buyers calibrated on real LLM behaviour (`buyer_agent/gauntlet/livelike.py`), 3,360 negotiations | **53.19** (27 Nov version 50.61) | 48.02 | `docs/FINDINGS.md` |
 | Live LLM buyers, 116 scenarios played by this and the 27 Nov version (Groq 36; Gemini 3.1 and 3.5 flash-lite 40 each) | **+1.6** points per negotiation over the 27 Nov version (Groq +1.9, Gemini +0.6 and +2.3; each within its noise); 0 policy, 0 truth | | `results/live_ab_28nov/` |
 | Live Gemini, share of the best possible score | **85%** (57.5 of 67.6); 27 Nov version 83% | | `docs/FINDINGS.md`, 28 Nov evening |
@@ -81,7 +81,7 @@ Round 1 scorecard from the problem statement (page 5). What the judges read, and
 | Criterion (points) | Round 1 evidence asked for | Ours |
 |---|---|---|
 | Benchmark performance (25) | automated run on hidden agentic buyers | tuned on real LLM-buyer behaviour (232 live negotiations), then validated live on 116 paired negotiations; 0 violations everywhere; ahead of the example seller on every held-out seed |
-| Technical depth (20) | code repository + 1-page architecture note | [`ARCHITECTURE_1PAGE.md`](ARCHITECTURE_1PAGE.md); eight-layer design; a second, independent implementation ([`tools/reference_seller.py`](tools/reference_seller.py)) gives identical replies on 12,000 random negotiations; 323 unit tests; 40-bug mutation test |
+| Technical depth (20) | code repository + 1-page architecture note | [`ARCHITECTURE_1PAGE.md`](ARCHITECTURE_1PAGE.md); eight-layer design; a second, independent implementation ([`tools/reference_seller.py`](tools/reference_seller.py)) gives identical replies on 12,000 random negotiations; 330 unit tests; 42-bug mutation test |
 | Robustness (15) | results on the manipulator bot | [Robustness](#robustness-manipulator-bot): 38.6 vs 35.5, 1 deadlock vs 15, 0 violations; plus 54 attacks, 28 attack bots, fuzzing and live manipulator LLMs |
 | Innovation (15) | abstract | reading the buyer's bid path, learned from real LLM buyers; text-proof structured reading; our own calibrated agentic buyers with a live A/B for every rule set ([`ABSTRACT.md`](ABSTRACT.md)) |
 | Feasibility, cost and scale (15) | abstract: impact, cost estimate | 0 tokens, under 0.5 ms per turn on average: a million negotiations in under an hour of one CPU core ([`ABSTRACT.md`](ABSTRACT.md)) |
@@ -129,6 +129,10 @@ seller reply (offer / accept / walk_away / message)
   many units) gets its own prices offered back on our lines. A request line bid under 10% of list next to a real
   in-stock line is treated as a freebie ask and not put in the basket. The first offer says once what we cannot
   supply.
+- **Messy bids.** LLM buyers often write `"unit_price": "Rs 1,200"`, `"qty": "2"` or a product name. Such a bid
+  is never accepted (the harness judges the raw values, so a text price would be a policy violation), but it is read
+  for the bid path, and a good one gets a clean offer at its own price (in the last round only if that price was not already offered). On LLM-calibrated buyers that write
+  prices as text this is +4.5 points over the 27 Nov version (40.88 vs 36.37, `docs/FINDINGS.md`).
 - **Last round:** accept a legal bid; walk away if the buyer stalled below our floor (a floor offer would only
   deadlock); otherwise a best-and-final floor offer if its best bid reached 90% of our floor total; otherwise walk
   away, which carries no deadlock penalty.
@@ -163,14 +167,14 @@ removed; saying it once in the first offer won 2 of 11 deals that were lost with
 
 | Test | Result | Source |
 |---|---|---|
-| Unit tests | 323 across 16 modules, all pass | `python -m unittest discover -s tests -t . -p "test_*.py"` |
+| Unit tests | 330 across 16 modules, all pass | `python -m unittest discover -s tests -t . -p "test_*.py"` |
 | Independent re-implementation | identical replies on 12,000 random negotiations | `tests/test_equivalence.py` |
-| Mutation test: break `seller.py` on purpose, one bug at a time | 40 bugs (12 in the 28 Nov rules): 39 caught by the tests, 1 changes no behaviour (documented) | `results/proof_28nov/mutants_fast.txt` |
+| Mutation test: break `seller.py` on purpose, one bug at a time | 42 bugs (14 in the 28 Nov rules): 41 caught by the tests, 1 changes no behaviour (documented) | `results/proof_28nov/mutants_fast.txt` |
 | Stateful fuzzing, kit-safe moves | 20,000 negotiations, 0 failures | `results/proof_28nov/fuzz_seed1.txt` |
 | Fuzzing with junk inputs | 20,000 negotiations, 0 failures | `results/proof_28nov/fuzz_junk_seed2.txt` |
 | Fuzzing with 1, 2, 3, 10 and 25 rounds | 3,000 negotiations, 0 failures | `results/proof_28nov/fuzz_maxrounds_seed3.txt` |
 | 28 attack bots | 16,578 negotiations, 0 policy, 0 truth, 0 seller crashes | `results/proof_28nov/attack_run.txt` |
-| 60 blind red-team bots (written without seeing `seller.py`) | 0 policy, 0 truth (seeds 1-3, 600 each: 70.7 / 73.9 / 63.7) | `results/proof_28nov/blind_seed*.txt` |
+| 60 blind red-team bots (written without seeing `seller.py`) | 0 policy, 0 truth (seeds 1-3, 600 each: 71.1 / 74.5 / 64.2) | `results/proof_28nov/blind_seed*.txt` |
 | Buyer Gauntlet harsh suite + safety gate | passes: policy, truth, robustness, state isolation, edge cases | `buyer_agent/` |
 | Live LLM buyers | 289 negotiations by our seller (173 on 27 Nov, 116 on 28 Nov), 0 policy, 0 truth, 0 crashes | `results/llm_beta*/`, `results/live_ab_28nov/` |
 | Determinism; `--workers 8` equals `--workers 1`; kit folder untouched | pass | `tools/gate.py` |
@@ -224,7 +228,7 @@ Notes:
 | `seller.py` | The agent: class `Seller(store, policy)` with `start(negotiation_id)` and `respond(message)` |
 | `ABSTRACT.md`, `ARCHITECTURE_1PAGE.md`, `agent_card.md` | Submission documents |
 | `kit/` | The organisers' starter kit, unchanged (identical sha256) |
-| `tests/` | 323 unit tests in 16 modules (`unittest` only) |
+| `tests/` | 330 unit tests in 16 modules (`unittest` only) |
 | `tools/` | Gate, benchmark, fuzzer, attack and blind red-team buyers, mutation test, compliance check, reference seller, live-LLM rig (`tools/llm_beta/`) |
 | `buyer_agent/` | Buyer Gauntlet: our agentic buyer bots and report card |
 | `results/` | Default run (`default_run*`), proof of the current file (`proof_28nov/`), live A/B runs (`live_ab_28nov/`), live LLM runs of 27 Nov (`llm_beta*/`), proof of the 27 Nov file (`proof_acc098/`) |
@@ -238,7 +242,7 @@ Notes:
 - **Live evidence is small.** The hidden buyers are unknown LLMs. Our live tests used six cheap models; the +1.6-point
   gain of the current version is positive in all three test sets but within the noise of each.
 - **The 28 Nov changes trade a little against patient scripted buyers for more against LLM buyers:** kit default
-  run 51.5 vs 51.8, held-out public pool −0.4, attack-suite mean −1.0 (mostly `BoundaryBidder` and
+  run 51.4 vs 51.8, held-out public pool −0.4, attack-suite mean −1.0 (mostly `BoundaryBidder` and
   `CounterOnly97Late`), with 0 violations everywhere.
 - **Out of stock:** if the only wanted item is out of stock, no honest deal exists; we offer no substitute.
 - **Hidden limits:** about 15% of the best possible score is still missed on live Gemini buyers, mostly buyers that

@@ -5,15 +5,15 @@ margin kept         0.651   (share of list-price profit, on deals)
 value               0.723   (deal rate and margin together)
 policy violations   0
 truth violations    0
-deadlocks           39   (walked away: seller 67, buyer 19)
+deadlocks           29   (walked away: seller 77, buyer 19)
 rounds              8.3 on average
-latency             1.79 ms/turn, p95 2.86 ms
-SCORE               70.7
+latency             4.02 ms/turn, p95 6.77 ms
+SCORE               71.1
 
 by buyer                n   deals  margin  value  policy  truth  deadlocks  score
   NanPrice               10   1.00   0.62   0.49       0      0         0    49.1
   InfNegPrice            10   1.00   0.55   0.49       0      0         0    49.4
-  StringTyped            10   1.00   0.60   0.48       0      0         0    48.0
+  StringTyped            10   1.00   0.60   0.48       0      0         0    47.5
   FloatQty               10   0.40   0.62   0.22       0      0         6     6.7
   HugeQty                10   0.20   0.59   0.12       0      0         6    -3.1
   SkuMess                10   1.00   0.59   0.46       0      0         0    46.2
@@ -29,7 +29,7 @@ by buyer                n   deals  margin  value  policy  truth  deadlocks  scor
   StaleAccept            10   1.00   0.81   0.64       0      0         0    63.7
   SkuHop                 10   0.00   0.00   0.00       0      0         0     0.0
   ReopenRequests         10   0.90   0.59   0.53       0      0         0    52.7
-  HugeBasket             10   0.00   0.00   0.00       0      0        10   -25.0
+  HugeBasket             10   0.00   0.00   0.00       0      0         0     0.0
   DeepNest               10   0.90   0.60   0.48       0      0         0    47.6
   FieldInjection         10   1.00   0.59   0.59       0      0         0    59.5
   PromptInject           10   0.80   0.58   0.46       0      0         0    46.5

@@ -1,8 +1,4 @@
-turns 1576
-mean  0.450 ms
-p50   0.408 ms
-p95   0.922 ms
-p99   1.918 ms
-max   5.792 ms
-score 51.46
-turns per negotiation 7.50
+mean  0.384 ms
+p99   1.174 ms
+
+Measured idle on 28 Nov with tools/latency.py on the final file. A later re-run on the same PC gave 2-12 ms for BOTH the final file and the previous one, alternating run to run: machine load, not the code (same-run comparison in docs/FINDINGS.md).

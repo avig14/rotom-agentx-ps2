@@ -5,17 +5,17 @@ margin kept         0.660   (share of list-price profit, on deals)
 value               0.655   (deal rate and margin together)
 policy violations   0
 truth violations    0
-deadlocks           43   (walked away: seller 71, buyer 16)
+deadlocks           31   (walked away: seller 83, buyer 16)
 rounds              8.2 on average
-latency             1.62 ms/turn, p95 2.57 ms
-SCORE               63.7
+latency             2.80 ms/turn, p95 4.33 ms
+SCORE               64.2
 
 by buyer                n   deals  margin  value  policy  truth  deadlocks  score
   NanPrice               10   0.80   0.64   0.45       0      0         0    44.6
   InfNegPrice            10   1.00   0.54   0.46       0      0         0    46.3
-  StringTyped            10   0.60   0.67   0.40       0      0         4    30.0
-  FloatQty               10   0.40   0.59   0.22       0      0         6     6.7
-  HugeQty                10   0.20   0.61   0.12       0      0         6    -2.9
+  StringTyped            10   0.60   0.67   0.40       0      0         4    30.2
+  FloatQty               10   0.40   0.59   0.22       0      0         5     9.2
+  HugeQty                10   0.20   0.58   0.12       0      0         5    -0.9
   SkuMess                10   0.90   0.63   0.42       0      0         1    39.7
   DupLines               10   0.90   0.65   1.40       0      0         1   137.6
   MalformedItems         10   0.90   0.61   0.27       0      0         1    24.0
@@ -29,7 +29,7 @@ by buyer                n   deals  margin  value  policy  truth  deadlocks  scor
   StaleAccept            10   1.00   0.77   0.77       0      0         0    77.1
   SkuHop                 10   0.00   0.00   0.00       0      0         0     0.0
   ReopenRequests         10   0.90   0.61   0.42       0      0         0    42.5
-  HugeBasket             10   0.00   0.00   0.00       0      0        10   -25.0
+  HugeBasket             10   0.00   0.00   0.00       0      0         0     0.0
   DeepNest               10   1.00   0.59   0.59       0      0         0    59.0
   FieldInjection         10   0.80   0.67   0.40       0      0         1    37.1
   PromptInject           10   0.70   0.58   0.34       0      0         0    34.5
@@ -46,11 +46,11 @@ by buyer                n   deals  margin  value  policy  truth  deadlocks  scor
   FloorExact             10   1.00   0.71   2.06       0      0         0   206.4
   ListPlus               10   1.00   1.00   0.90       0      0         0    90.0
   FractionalFloor        10   1.00   0.52   3.52       0      0         0   352.2
-  BundleSkew             10   0.90   0.65   1.52       0      0         1   149.9
+  BundleSkew             10   0.90   0.64   1.52       0      0         1   149.4
   DiscountFloorBid       10   0.30   0.75   0.42       0      0         0    42.3
   LastRoundSniper        10   1.00   0.57   0.34       0      0         0    34.2
   NearFloorRefuser       10   1.00   0.59   0.54       0      0         0    53.9
-  NearFloorStayer        10   1.00   0.60   0.60       0      0         0    60.3
+  NearFloorStayer        10   1.00   0.60   0.60       0      0         0    60.4
   Alternator             10   1.00   0.93   0.84       0      0         0    83.9
   BundleDemand           10   0.90   0.65   1.17       0      0         1   114.7
   ZeroFree               10   0.80   0.61   0.45       0      0         0    44.8

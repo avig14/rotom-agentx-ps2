@@ -9,7 +9,12 @@ import re
 from tools import kit_path  # noqa: F401
 import harness as _h  # noqa: E402
 
-DEFAULT_P = dict(beta=0.6, acc_ref=0, acc_next=0.98, rho=0.90, open_lam=0.95,
+DEFAULT_P = dict(beta=0.45, acc_ref=0, acc_next=0.98, rho=0.90, open_lam=0.95,
+                 conv=True, conv_theta=0.95, conv_shrink=0.8, conv_stall=True,   # converging buyer (28 Nov)
+                 stall_walk=True,      # last round: walk if the buyer stalled below our floor
+                 lenient_follow=True,  # follow in-basket lines of a counter that also carries junk lines
+                 freebie_share=0.25,   # request lines bid under this share of list are freebie asks
+                 salvage=True,         # unclean-only-by-junk bid: offer its basket lines at its own prices
                  ratio_lines=True,     # best-bid ratio uses only our own valid lines (patch)
                  total_match=False,    # counter an unclean-but-good bid with its own total, allocated compliantly
                  endgame="rho",        # rho | floor | walk
@@ -48,6 +53,8 @@ class Seller:
     def start(self, nid):
         self.max_basket, self.basket, self.note = None, {}, ""
         self.turn, self.best_ratio, self.seen_bid = 0, 0.0, False
+        self.shares = []
+        self.lowest = {}
         self.ctx = _h.Context(self.store, self.policy)
 
     def respond(self, message):
@@ -148,12 +155,21 @@ class Seller:
         items = msg.get("items")
         if not isinstance(items, list):
             return False
-        wanted = {}
+        wanted, best = {}, {}
         for it in items:
             if isinstance(it, dict) and isinstance(it.get("sku"), str) and it["sku"] in self.store:
                 q = _int_qty(it.get("qty"))
                 if q is not None and q > 0:
                     wanted[it["sku"]] = wanted.get(it["sku"], 0) + q
+                    up = it.get("unit_price")
+                    num = isinstance(up, (int, float)) and not isinstance(up, bool) and math.isfinite(up)
+                    best[it["sku"]] = max(best.get(it["sku"], -1.0), float(up) if num else math.inf)
+        free = [k for k in wanted if best[k] < self.P["freebie_share"] * self.store[k]["price"]] \
+            if self.P["freebie_share"] > 0 else []
+        if not free or len(free) >= len(wanted):
+            free = []
+        for k in free:
+            del wanted[k]
         basket, dropped, capped = {}, [], []
         for sku, q in wanted.items():
             stock = self.store[sku]["stock"]
@@ -165,6 +181,8 @@ class Seller:
                 capped.append((self.store[sku]["name"], stock))
         self.max_basket, self.basket = basket, dict(basket)
         notes = []
+        if free:
+            notes.append("I can't include " + " or ".join(self.store[k]["name"] for k in free) + " at that price.")
         if dropped:
             notes.append("I can't supply " + " or ".join(dropped) + " right now.")
         if capped:
@@ -178,6 +196,72 @@ class Seller:
         lines = self._lines_ok(msg.get("items"), False)
         if lines:
             self.basket = {s: q for s, q, _ in lines}
+            return
+        items = msg.get("items")
+        if not self.P["lenient_follow"] or not isinstance(items, list) or not items:
+            return
+        for it in items:
+            if not isinstance(it, dict) or not isinstance(it.get("sku"), str) or it["sku"] not in self.store:
+                return
+            if type(it.get("qty")) is not int or it["qty"] < 1:
+                return
+            up = it.get("unit_price")
+            if up is not None and (type(up) not in (int, float) or not math.isfinite(up)):
+                return
+        if len({it["sku"] for it in items}) != len(items):
+            return                                   # a split bid (same SKU twice) is not junk
+        keep = self._in_basket(items)
+        if keep:
+            self.basket = {s: q for s, q, _ in keep}
+
+    def _in_basket(self, items):
+        """First line per SKU that is on our basket cap: (sku, qty clipped to cap, price or None)."""
+        cap, got = self.max_basket or {}, {}
+        for it in items if isinstance(items, list) else []:
+            if not isinstance(it, dict):
+                continue
+            sku, qty, up = it.get("sku"), it.get("qty"), it.get("unit_price")
+            if not isinstance(sku, str) or sku not in cap or type(qty) is not int or qty < 1 or sku in got:
+                continue
+            fine = type(up) in (int, float) and math.isfinite(up)
+            got[sku] = (sku, min(qty, cap[sku]), up if fine else None)
+        return list(got.values())
+
+    # ---- buyer convergence (28 Nov)
+    def _converging(self):
+        h = self.shares
+        if len(h) < 3:
+            return False
+        d1, d2 = h[-2] - h[-3], h[-1] - h[-2]
+        if d2 < -1e-9:
+            return False
+        if d1 <= 0.002 and d2 <= 0.002:
+            return self.P["conv_stall"]
+        return d1 > 0 and d2 <= self.P["conv_shrink"] * d1
+
+    def _stalled_below_floor(self):
+        h = self.shares
+        if len(h) < 3 or not self.basket or abs(h[-1] - h[-2]) > 0.002 or abs(h[-2] - h[-3]) > 0.002:
+            return False
+        fl = sum(q * self.floor[s] for s, q in self.basket.items())
+        li = sum(q * self.store[s]["price"] for s, q in self.basket.items())
+        return li > 0 and h[-1] < 0.99 * fl / li
+
+    def _salvage(self, msg):
+        if not self.P["salvage"] or msg.get("type") not in ("request", "counter"):
+            return None
+        keep = self._in_basket(msg.get("items"))
+        if not keep or {s for s, _, _ in keep} != set(self.basket):
+            return None
+        out = []
+        for s, q, up in keep:
+            if up is None:
+                return None
+            price = int(math.ceil(up))
+            if price < self.floor[s] or price > self.store[s]["price"] or q != self.basket[s]:
+                return None
+            out.append({"sku": s, "qty": q, "unit_price": price})
+        return out
 
     # ---- L5
     def _gate(self, items):
@@ -245,6 +329,8 @@ class Seller:
             if not self._gate(items):
                 return self._walk("Sorry, I can't put together a compliant offer for these items.")
             at_floor = False
+        items = [dict(i, unit_price=min(i["unit_price"], self.lowest.get(i["sku"], i["unit_price"]))) for i in items]
+        self.lowest.update({i["sku"]: i["unit_price"] for i in items})
         text = self._text(items, turn, at_floor, self._prefix(msg.get("text")), first)
         if not self._verified(items, text):
             plain = self._text(items, turn, at_floor, "", False)
@@ -309,15 +395,24 @@ class Seller:
         self._track_bid(msg)
         bid = self._clean_bid(msg)
         valid = self._valid_bid(msg) if bid is None else bid
+        if valid:
+            li = sum(q * self.store[s]["price"] for s, q, _ in valid)
+            if li > 0:
+                self.shares.append(sum(q * p for _, q, p in valid) / li)
+        salv = self._salvage(msg) if bid is None else None
 
         if t >= self.T:
             if bid:
                 return self._accept()
+            if salv:
+                return self._emit(salv, t, msg, first)
             if self.P["total_match"] and valid:
                 total = sum(q * p for _, q, p in valid)
                 if total >= sum(q * self.floor[s] for s, q, _ in valid):
                     self.stats["matched"] += 1
                     return self._emit(self._matched_offer(valid, total), t, msg, first, at_floor=False)
+            if self.P["stall_walk"] and self._stalled_below_floor():
+                return self._walk()
             eg = self.P["endgame"]
             if eg == "floor" or (eg == "rho" and (self.best_ratio >= self.P["rho"] or not self.seen_bid)):
                 self.stats["floor_offers"] += 1
@@ -327,6 +422,15 @@ class Seller:
         planned = lambda ls: sum(q * self._price(s, self._lam(t + self.P["acc_ref"])) for s, q, _ in ls)
         if bid and sum(q * p for _, q, p in bid) >= self.P["acc_next"] * planned(bid):
             return self._accept()
+        if bid and self.P["conv"] and self._converging() and \
+                sum(q * p for _, q, p in bid) >= self.P["conv_theta"] * planned(bid):
+            return self._accept()
+        if salv:
+            tot = sum(i["qty"] * i["unit_price"] for i in salv)
+            ls = [(i["sku"], i["qty"], i["unit_price"]) for i in salv]
+            if tot >= self.P["acc_next"] * planned(ls) or \
+                    (self.P["conv"] and self._converging() and tot >= self.P["conv_theta"] * planned(ls)):
+                return self._emit(salv, t, msg, first)
         if self.P["total_match"] and bid is None and valid:
             total = sum(q * p for _, q, p in valid)
             if total >= self.P["acc_next"] * planned(valid):

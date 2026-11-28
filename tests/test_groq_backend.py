@@ -28,6 +28,8 @@ MSGS = [{"role": "user", "content": "open"}, {"role": "assistant", "content": "{
 
 
 def slurp(path):
+    if os.name == "nt" and os.path.isabs(path) and len(path) >= 248 and not path.startswith("\\\\?\\"):
+        path = "\\\\?\\" + os.path.normpath(path)   # Windows: read past the 260-character path limit
     with open(path, encoding="utf-8") as fh:
         return fh.read()
 

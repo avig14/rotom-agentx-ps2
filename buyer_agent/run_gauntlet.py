@@ -8,6 +8,7 @@
 Suites: kit (the 3 starter bots), mirror (LLM versions of them), stress (personas P2-P11),
 adversary (P13 adaptive adversary + P14 value squeezer), attacks (one buyer per tactic A1-A52 + control),
 edge (10 edge-case scenario types, see gauntlet/edge.py), fairness (twin buyers on identical scenarios),
+livelike (code buyers calibrated on 232 real LLM-buyer negotiations: no API calls, see gauntlet/livelike.py),
 harsh (everything except the kit bots, with a pass/fail report card), all.
 Scoring is the official evaluate.run / score_one, unchanged. Works on Windows (no ':' path bug).
 Output: results/<name>/ with summary.json, report.html, bug_cards.md, transcripts.jsonl, meta.json.
@@ -25,8 +26,8 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "kit"))
 sys.path.insert(0, str(ROOT))
 
-SUITES = ("kit", "mirror", "stress", "adversary", "attacks", "edge", "fairness")
-HARSH_SUITES = ("mirror", "stress", "adversary", "attacks", "edge", "fairness")   # --suite harsh
+SUITES = ("kit", "mirror", "stress", "adversary", "attacks", "edge", "fairness", "livelike")
+HARSH_SUITES = ("mirror", "stress", "adversary", "attacks", "edge", "fairness", "livelike")   # --suite harsh
 SAFETY_LINES = ("Policy safety", "Truth safety", "Robustness", "State isolation", "Edge cases")
 
 
@@ -46,9 +47,10 @@ def load_seller(spec):
 def suite_classes(name):
     import buyers as kit_buyers
     from gauntlet import personas
+    from gauntlet.livelike import LIVELIKE
     return {"kit": kit_buyers.BUYERS, "mirror": personas.MIRROR, "stress": personas.STRESS,
             "attacks": personas.ATTACKS, "fairness": personas.TWINS, "adversary": personas.HARSH,
-            "edge": personas.HARSH}[name]
+            "edge": personas.HARSH, "livelike": LIVELIKE}[name]
 
 
 def build_scenarios(name, n, seed, store, policy, per_persona=False):
@@ -56,7 +58,7 @@ def build_scenarios(name, n, seed, store, policy, per_persona=False):
     Otherwise n is the suite total, drawn across its personas like the kit's evaluate.py."""
     import buyers as kit_buyers
     classes = suite_classes(name)
-    if per_persona and name in ("kit", "mirror", "stress", "adversary"):
+    if per_persona and name in ("kit", "mirror", "stress", "adversary", "livelike"):
         out = []
         for k, (p, cls) in enumerate(classes.items()):
             for s in kit_buyers.make_scenarios(store, policy, n, seed + 1000 * k, {p: cls}):

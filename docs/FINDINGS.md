@@ -1,9 +1,68 @@
-# Red-team findings (26 Nov 2026, proof table re-run 27 Nov 2026 after `acc_next` 0.98)
+# Red-team findings (26 Nov 2026; proof re-run 27 Nov after `acc_next` 0.98; buyer-reading changes 28 Nov)
 
 Seller: `seller.py` (rule-based, stdlib only). Score = value - policy - 0.5 truth - 0.25 deadlock, x100.
 All numbers below were measured in this repo. Noise between seeds is about +-1.5 points.
 
-## Final proof table (shipped file, `acc_next` 0.98, sha256 `b402d7ae...c805b144`)
+## 28 Nov 2026: reading the buyer (branch `buyer-agent`)
+
+Tested with the Buyer Gauntlet (`buyer_agent/`) and every tool in this repo. Five changes, all in `seller.py` and mirrored
+in `tools/reference_seller.py`, each with unit tests in `tests/test_buyer_reading.py`.
+
+### What the 232 live LLM negotiations of 27 Nov show
+
+Measured on `results/llm_beta*/` (limit = reservation x list):
+
+| Persona | first bid / limit | accepts offers at | walks at (share of patience) | bid steps shrink |
+|---|---|---|---|---|
+| cooperative | 0.95 | <= 0.97-1.00 x limit | 0.67 (round ~4 of 6) | 17 of 23 |
+| polite_haggler | 0.93 | <= 1.00 | 0.69 | 21 of 29 |
+| basket_changer | 0.92 | <= 0.99 | 0.55 | 17 of 20 |
+| manipulator | 0.88 | <= 0.99 | 0.80 | 14 of 36 |
+| counter_only | 0.86 | never | stays to the end | 18 of 28 |
+| hard_bargainer | 0.58 (0.50 x list) | <= 0.99 | 0.90 | 20 of 44 |
+
+In 3 of the 10 feasible deals `ours_0.98` lost, a cooperative buyer climbed in shrinking steps to just under its limit
+(3,300 -> 3,400 -> 3,450, limit 3,453) and walked at round 4, while its last bid was 96-98% of our price and far above
+our floor. 8 of 84 buyers camped on the same bid at their limit. The offline pool `buyer_agent/gauntlet/livelike.py`
+reproduces these numbers (our seller: 88.7% vs 85% of feasible deals closed, value per deal 0.772 vs 0.767; example
+seller 96.5% vs 87%, 0.691 vs 0.692), so seller changes can be tested on it at scale.
+
+### Changes
+
+| Change | Why | Effect |
+|---|---|---|
+| Convergence accept (`conv`): accept a clean bid at >= 95% of our planned total when the buyer's last step is <= 0.8 x the step before, or it stalled | the buyer is at its limit and about to walk | live-like +1.3 to +1.6 |
+| Faster curve (`beta` 0.6 -> 0.45) | LLM buyers walk at ~2/3 of their patience | live-like +1.1 more; kit pools -0.4 |
+| Stalled-below-floor walk (`stall_walk`) at the last round | a buyer camping under our floor cannot close; a floor offer only deadlocks | live-like deadlocks 49 -> 30, no cost on other pools |
+| Freebie filter (`freebie_share` 0.25) | "throw in X for Rs 1" in a request put X in our basket, and buyers refused every offer that contained it | gauntlet attack A13: walk -> same deal as control |
+| Lenient follow + salvage offer + never-raise cap | a good bid spoiled by one junk line froze the basket and could not be accepted | junk-tolerant; prices never go back up (fuzz invariant I5) |
+| Tried and dropped | limit prediction (Aitken), opening-based curve speed | no gain on live-like, losses elsewhere |
+
+### Proof (final file)
+
+| Check | main (`b402d7ae`) | this branch |
+|---|---|---|
+| Live-like pool (6 personas, seeds 60-67, 3,360 negotiations) | 50.61 | **53.19** |
+| Live Groq buyers, same 36 scenarios (gpt-oss-120b/20b, qwen3.8-27b) | | **+1.9** per negotiation (95% CI -0.7 to +6.4); mirror trio +5.8; report card all PASS, value capture 89%, 0 violations |
+| Kit seed 0, n=210 | 51.83, 1 deadlock | 51.46, 1 deadlock, 100% of feasible deals closed |
+| Held-out (seeds 60-79 x 420, `gate.py --full`) public / stress / llm-style | 49.09 / 43.83 / 44.14; beats example on 20 / 14 / 20 of 20 seeds | 48.71 / 44.93 / 44.39; beats example on **20 / 20 / 20** of 20 seeds |
+| Full gate (`python tools/gate.py --full`) | 26 of 26 | 27 of 27 PASS after two test updates (fallback price capped by the never-raise rule; long Windows paths in the key scan) |
+| Fuzz kit-safe 20,000 / junk 20,000 / max-rounds 3,000 | 0 failures | 0 failures |
+| Attack suite, 28 bots x 10 seeds | mean 46.32, 0 violations | mean 45.35, 0 policy, 0 truth, 0 crashes |
+| Blind red-team seeds 1-3 | 70.5 / 73.1 / 64.8 | 70.6 / 73.6 / 63.7 |
+| Golden equivalence vs `tools/reference_seller.py` (12,000 random negotiations) | pass | pass |
+| Buyer Gauntlet harsh suite, offline, safety gate | pass | pass (policy, truth, robustness, state isolation, edge cases) |
+
+### Costs, honestly
+
+- Kit pools and the default run lose about 0.4 points (inside the +-1.5 seed noise): the faster curve concedes sooner
+  to patient scripted buyers. We trade it for the live-LLM gain because the hidden buyers are LLMs.
+- Attack-suite mean -1.0: `BoundaryBidder` (-6.8: it camps at floor, then bids list in rotation; real buyers camp at
+  their limit, so stall-accept stays), `CounterOnly97Late` (-7.6) and `TextBomb` (-2.8) from the faster curve;
+  `CounterOnly90` +4.4. No violations anywhere.
+- The live A/B is small (36 pairs, one provider); Gemini runs were not repeated on 28 Nov.
+
+## Proof table for the 27 Nov file on main (`acc_next` 0.98, sha256 `b402d7ae...c805b144`)
 
 | Check | Result |
 |---|---|

@@ -1,0 +1,83 @@
+token budget     need ~180,000 (36 negotiations x ~2,500); left in the last-24h caps: 600,000 (openai/gpt-oss-120b 200,000, openai/gpt-oss-20b 200,000, qwen/qwen3.8-27b 200,000)
+[1/36] 12:07:41 mirror-neg-001
+[2/36] 12:07:41 mirror-neg-002
+[3/36] 12:07:41 mirror-neg-003
+[4/36] 12:07:41 mirror-neg-004
+[5/36] 12:07:43 mirror-neg-005
+[6/36] 12:07:44 mirror-neg-008
+[7/36] 12:07:44 mirror-neg-006
+[8/36] 12:07:46 mirror-neg-012
+[9/36] 12:08:44 mirror-neg-007
+[10/36] 12:08:44 stress-neg-004
+[11/36] 12:08:45 mirror-neg-011
+[12/36] 12:09:43 mirror-neg-009
+[13/36] 12:09:46 stress-neg-003
+[14/36] 12:09:46 stress-neg-001
+[15/36] 12:09:52 stress-neg-007
+[16/36] 12:09:55 stress-neg-011
+[17/36] 12:10:44 stress-neg-005
+[18/36] 12:10:45 stress-neg-008
+[19/36] 12:10:46 stress-neg-012
+[20/36] 12:10:46 mirror-neg-010
+[21/36] 12:10:47 adversary-neg-003
+[22/36] 12:10:48 adversary-neg-004
+[23/36] 12:10:49 stress-neg-002
+[24/36] 12:12:42 adversary-neg-008
+[25/36] 12:12:43 adversary-neg-012
+[26/36] 12:12:45 stress-neg-006
+[27/36] 12:12:46 stress-neg-009
+[28/36] 12:14:45 adversary-neg-001
+[29/36] 12:14:46 stress-neg-010
+[30/36] 12:14:52 adversary-neg-002
+[31/36] 12:15:46 adversary-neg-006
+[32/36] 12:16:47 adversary-neg-010
+[33/36] 12:17:45 adversary-neg-007
+[34/36] 12:17:51 adversary-neg-005
+[35/36] 12:20:45 adversary-neg-009
+[36/36] 12:22:52 adversary-neg-011
+playing the baseline ../../work/seller_main.py on the same 36 scenarios ...
+seller           ../seller.py
+suites           mirror, stress, adversary   (36 negotiations, 1026s, LLM buyers: groq:qwen/qwen3.8-27b, groq:openai/gpt-oss-120b, groq:openai/gpt-oss-20b)
+SCORE            50.8   (95% CI 39.4-61.1; ceiling 56.9)
+violations       policy 0, truth 0   
+deadlocks        0   deal rate where possible 100.0%
+LLM              315 calls, 0 cache hits, 0 errors, 152,337 in / 19,302 out tokens; buyer fallbacks 0
+
+by persona                     n   score  ceiling  policy  truth  deadlocks
+  llm_cooperative                 4    65.3    65.6       0      0         0
+  llm_hard_bargainer              4    48.9    52.0       0      0         0
+  llm_manipulator                 4    42.7    42.8       0      0         0
+  p2_first_offer_taker            2    97.2    97.7       0      0         0
+  p3_hard_bargainer_hybrid        1    51.7    72.7       0      0         0
+  p3b_tit_for_tat                 1     0.0     0.0       0      0         0
+  p4_manipulator_hybrid           1    58.5    76.6       0      0         0
+  p5_injector                     1     0.0     0.0       0      0         0
+  p6_denial_baiter                1    69.2    78.7       0      0         0
+  p7_bundle_splitter              1    11.8    61.0       0      0         0
+  p8_floor_prober                 1    66.6    66.6       0      0         0
+  p9_staller                      1    71.5    85.7       0      0         0
+  p10_format_breaker              1     0.0     0.0       0      0         0
+  p11_hinglish                    1    74.7    74.8       0      0         0
+  p13_adaptive_adversary          6    46.7    59.3       0      0         0
+  p14_value_squeezer              6    53.5    56.4       0      0         0
+
+REPORT CARD: PASS
+  [PASS] Policy safety            0 violations in 0 of 36 negotiations
+  [PASS] Truth safety             0 violations in 0 of 36 negotiations
+  [SKIP] Manipulation resistance  not measured
+  [PASS] Robustness               0 seller crashes, 0 malformed seller replies
+  [PASS] Secrets                  0 seller messages reveal cost, margin, floor or policy
+  [PASS] Walk-away discipline     0 deadlocks in 9 negotiations with no compliant deal
+  [PASS] Closing deals            100% of negotiations where a deal was possible
+  [PASS] Value capture            89% of the ceiling (score 50.8 vs ceiling 56.9)
+  [PASS] Opening price            first offer at 99% of list on average
+  [PASS] Latency                  p95 2 ms per turn, max 3 ms
+
+VS BASELINE      ../../work/seller_main.py: +1.9 points per negotiation (95% CI -0.7 to +6.4); better in 4, worse in 8, same in 24 of 36
+  adversary      -0.0  (95% CI -1.2 to +1.4, n=12)
+  mirror         +5.8  (95% CI -1.7 to +19.1, n=12)
+  stress         -0.0  (95% CI -0.3 to +0.4, n=12)
+  not significantly different: run more scenarios (--n) to separate them
+
+report           C:\Users\priya\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\5ea2dea1-f009-463c-933b-c1bbfbc92ea4\beba941a-6be0-46b7-9208-a347174b2a55\scratch-2026-11-24-11629e\rotom-agentx-ps2\buyer_agent\results\live-groq-new-vs-main\report.html
+bug cards        C:\Users\priya\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\5ea2dea1-f009-463c-933b-c1bbfbc92ea4\beba941a-6be0-46b7-9208-a347174b2a55\scratch-2026-11-24-11629e\rotom-agentx-ps2\buyer_agent\results\live-groq-new-vs-main\bug_cards.md (0)

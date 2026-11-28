@@ -78,7 +78,7 @@ class TestEquivalence(unittest.TestCase):
         got, *_ = R.play(fs, classes, 210, 0)
         key = lambda rows: [(r["id"], r["score"], r["ended"], r["rounds"]) for r in rows]
         self.assertEqual(key(base), key(got))
-        self.assertAlmostEqual(R.score(got), 51.83, places=2)
+        self.assertAlmostEqual(R.score(got), 51.46, places=2)
         self.assertEqual(ev, [])
 
     def test_wrapper_scenarios_match_kit_for_kit_personas(self):

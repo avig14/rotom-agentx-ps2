@@ -54,7 +54,7 @@ seller reply (offer / accept / walk_away / message)
 |---|---|
 | Kit default run, seed 0, 210 negotiations | 51.46 vs 48.49 example seller; deadlocks 1 vs 21; 0 policy, 0 truth; every feasible deal closed |
 | Live-like pool (calibrated on 232 real LLM negotiations), 3,360 negotiations | 53.19 (27 Nov file: 50.61) |
-| Live Groq LLM buyers, 36 paired scenarios vs the 27 Nov file | +1.9 per negotiation (95% CI -0.7 to +6.4), 0 violations |
+| Live LLM buyers, 116 paired scenarios vs the 27 Nov file (Groq, Gemini 3.1 / 3.5 flash-lite) | +1.6 per negotiation (+1.9 / +0.6 / +2.3), 0 violations |
 | Held-out, 20 seeds x 420 per pool | public 48.71 vs 45.71 (20/20 seeds ahead); LLM-style 44.39 vs 41.75 (20/20); stress 44.93 vs 43.17 (20/20) |
 | Unit tests / mutation test | 321 tests; 28 injected bugs, 27 caught, 1 changes no behaviour (27 Nov file) |
 | Fuzz, attack bots, blind-written bots | 43,000 + 16,538 + 3,000 negotiations, 0 policy, 0 truth, 0 seller crashes |

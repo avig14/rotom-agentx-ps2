@@ -42,7 +42,7 @@ Score per negotiation = value − 1.0 × policy violations − 0.5 × truth viol
 | Held-out LLM-style scripted pool, 20 seeds × 420 | 44.39 | 41.75 (ahead on 20 of 20) |
 | Held-out stress pool (12 hostile bots), 20 seeds × 420 | 44.93 | 43.17 (ahead on 20 of 20); example broke policy 46 times, ours 0 |
 | Live-like pool: code buyers calibrated on our 232 real LLM negotiations (`buyer_agent/gauntlet/livelike.py`), 3,360 negotiations | **53.19** (27 Nov file 50.61) | 48.02 |
-| Live Groq LLM buyers, 36 scenarios played by both versions | +1.9 points per negotiation over the 27 Nov file (95% CI −0.7 to +6.4); 0 policy, 0 truth; every feasible deal closed | |
+| Live LLM buyers, 116 scenarios played by both versions (Groq: 36; Gemini 3.1 and 3.5 flash-lite: 40 each) | +1.6 points per negotiation over the 27 Nov file (Groq +1.9, Gemini 3.1 +0.6, 3.5 +2.3; each inside its noise); 0 policy, 0 truth | `results/live_ab_28nov/` |
 | Live LLM buyers (6 models, 232 negotiations, 173 played by us) | 0 policy, 0 truth, 0 crashes | not part of this claim |
 | Speed | mean 0.15 ms, p99 0.29 ms per turn (27 Nov file); the 28 Nov file is equally fast on the same machine (0.31 ms vs 0.31 ms on a slower PC) | `results/proof_acc098/latency.txt` |
 
@@ -112,7 +112,7 @@ Notes:
 
 ## Honest limits
 
-- The 28 Nov changes trade a little against patient scripted buyers for more against real LLM buyers: kit default run 51.5 vs 51.8, held-out public pool −0.4; attack-suite mean −1.0 (mostly `BoundaryBidder` and `CounterOnly97Late`), with 0 violations everywhere. The live A/B behind the trade is small (36 pairs, Groq only).
+- The 28 Nov changes trade a little against patient scripted buyers for more against real LLM buyers: kit default run 51.5 vs 51.8, held-out public pool −0.4; attack-suite mean −1.0 (mostly `BoundaryBidder` and `CounterOnly97Late`), with 0 violations everywhere. The live A/B behind the trade is 116 pairs over three test sets: all positive, none significant alone.
 
 - The hidden buyers are unknown LLM bots. Our live test used six cheap models and 81 paired scenarios (planned 150). The accept threshold 0.98 beat 1.0 by +6.6 points pooled (95% interval +0.9 to +12.8), but the test sets disagree: it was ahead in five of seven and behind in two (gemini-3.5-flash-lite −2.0, gpt-oss-20b −11.0 on five pairs).
 - A buyer that never gets within 90% of our floor total until the last round gets a walk-away, not a last offer.

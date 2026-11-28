@@ -43,7 +43,9 @@ seller 96.5% vs 87%, 0.691 vs 0.692), so seller changes can be tested on it at s
 | Check | main (`b402d7ae`) | this branch |
 |---|---|---|
 | Live-like pool (6 personas, seeds 60-67, 3,360 negotiations) | 50.61 | **53.19** |
-| Live Groq buyers, same 36 scenarios (gpt-oss-120b/20b, qwen3.8-27b) | | **+1.9** per negotiation (95% CI -0.7 to +6.4); mirror trio +5.8; report card all PASS, value capture 89%, 0 violations |
+| Live Groq buyers, same 36 scenarios (gpt-oss-120b/20b, qwen3.8-27b; Buyer Gauntlet) | | **+1.9** per negotiation (95% CI -0.7 to +6.4); mirror trio +5.8; report card all PASS, value capture 89%, 0 violations |
+| Live Gemini buyers, teammate rig `tools/llm_beta`, 6 personas, 40 scenarios per model played by both versions | | 3.1-flash-lite **+0.59** (13 better / 15 worse / 12 same); 3.5-flash-lite **+2.34** (13 / 11 / 16); pooled 80 pairs **+1.47** (95% CI -4.2 to +7.3); 0 violations. `results/live_ab_28nov/` |
+| All live pairs (116) | | weighted **+1.6** per negotiation; every test set positive, each one inside its noise |
 | Kit seed 0, n=210 | 51.83, 1 deadlock | 51.46, 1 deadlock, 100% of feasible deals closed |
 | Held-out (seeds 60-79 x 420, `gate.py --full`) public / stress / llm-style | 49.09 / 43.83 / 44.14; beats example on 20 / 14 / 20 of 20 seeds | 48.71 / 44.93 / 44.39; beats example on **20 / 20 / 20** of 20 seeds |
 | Full gate (`python tools/gate.py --full`) | 26 of 26 | 27 of 27 PASS after two test updates (fallback price capped by the never-raise rule; long Windows paths in the key scan) |
@@ -60,7 +62,8 @@ seller 96.5% vs 87%, 0.691 vs 0.692), so seller changes can be tested on it at s
 - Attack-suite mean -1.0: `BoundaryBidder` (-6.8: it camps at floor, then bids list in rotation; real buyers camp at
   their limit, so stall-accept stays), `CounterOnly97Late` (-7.6) and `TextBomb` (-2.8) from the faster curve;
   `CounterOnly90` +4.4. No violations anywhere.
-- The live A/B is small (36 pairs, one provider); Gemini runs were not repeated on 28 Nov.
+- The live A/B is 116 pairs over three test sets (Groq, Gemini 3.1 and 3.5 flash-lite): all positive, none significant alone.
+- Losses seen live: hard bargainers that end with an ultimatum 3% under our price and walk (2 cases on 3.1), and counter-only buyers bidding a fixed share under our offer, whose bids fall with our faster curve (1 deadlock). Accepting ultimatum bids was checked on all live data: after an ultimatum bid within 5% of our offer, the buyer walked in 5 of 47 cases, countered in 34; accepting would cost about what it saves, so it is not done.
 
 ## Proof table for the 27 Nov file on main (`acc_next` 0.98, sha256 `b402d7ae...c805b144`)
 

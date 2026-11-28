@@ -26,6 +26,6 @@ Evidence, all in the repository:
 - 321 unit tests; of 28 injected bugs, 27 caught and 1 shown to change no behaviour.
 - 43,000 fuzzed negotiations: 0 failures.
 - 28 attack bots (16,538 negotiations) and 60 blind-written bots (3,000): 0 policy, 0 truth, 0 seller crashes.
-- 232 negotiations against six live LLM buyers: 0 policy, 0 truth, 0 crashes; 36 more paired Groq negotiations: +1.9 points.
+- 232 negotiations against six live LLM buyers: 0 policy, 0 truth, 0 crashes; 116 more paired negotiations (Groq, Gemini): +1.6 points.
 
 Limits: live score evidence is small and varies by model (accept threshold 0.98 beat 1.0 in five of seven test sets, lost in two). A buyer who bids far below our floor and pays only in the last round gets a walk-away (our weakest case). If a buyer's only wanted item is out of stock, no deal is possible.

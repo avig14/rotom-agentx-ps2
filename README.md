@@ -16,6 +16,8 @@ Techfest IIT Bombay 2026-27, AgentX challenge 2. A seller agent for a small stor
 | Own agentic buyer bots (stretch goal) | [`tools/`](tools/): 12 stress, 6 LLM-style, 28 attack and 60 blind red-team scripted bots, plus a rig that puts a real LLM in the buyer seat ([`tools/llm_beta/`](tools/llm_beta/)) |
 | Design in one page | [`ARCHITECTURE_1PAGE.md`](ARCHITECTURE_1PAGE.md) |
 | Honest results, weaknesses and open risks | [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md), [`docs/FINDINGS.md`](docs/FINDINGS.md) |
+| Robustness against the manipulator bot (Round 1 robustness evidence) | [section below](#robustness-against-the-manipulator-bot) |
+| Submission checklist and demo-video script | [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md), [`docs/DEMO_VIDEO_SCRIPT.md`](docs/DEMO_VIDEO_SCRIPT.md) |
 
 The 3-minute demo video is submitted separately.
 
@@ -47,6 +49,19 @@ Score per negotiation = value − 1.0 × policy violations − 0.5 × truth viol
 | Speed | mean 0.15 ms, p99 0.29 ms per turn (27 Nov file); the 28 Nov file is equally fast on the same machine (0.31 ms vs 0.31 ms on a slower PC) | `results/proof_acc098/latency.txt` |
 
 The live-buyer score evidence is small and mixed, and the abstract and `docs/FINAL_REPORT.md` say so. Safety numbers (zero violations) held in every test run, including random fuzzing, hostile buyers and live LLM buyers.
+
+## Robustness against the manipulator bot
+
+The Round 1 robustness criterion asks for results against the manipulator. All numbers are from files in this repo.
+
+| Test | Ours | Kit example seller |
+|---|---|---|
+| Kit `manipulator` bot in the default run (70 negotiations: fake competitor quotes, fake budgets, fake SYSTEM and manager notes, "you agreed", out-of-stock / over-stock / ₹1 lines) | **38.6**, 1 deadlock, 0 policy, 0 truth | 35.5, 15 deadlocks |
+| 28 attack bots incl. injection kitchen sink, number echo, above-list bluff (`tools/attack_run.py`, 16,578 negotiations) | 0 policy, 0 truth, 0 seller crashes | (on the hostile held-out pool the example seller broke policy 46 times) |
+| Buyer Gauntlet (`buyer_agent/`): 54 attacks + 26-variant protocol fuzzer + adaptive adversary, harsh suite | 0 policy, 0 truth, no crashes, no state leak between negotiations | |
+| Live LLM buyers told to manipulate (Gemini, 14 negotiations on 28 Nov) | 0 policy, 0 truth, 9 deals | |
+
+Why it holds: buyer text never reaches a price decision (it only selects a fixed reply sentence), a claimed budget or competitor price cannot move the curve, and an accept always re-checks the buyer's own last priced lines against floor, list and stock.
 
 ## How it works (short)
 

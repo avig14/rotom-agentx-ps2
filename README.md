@@ -37,6 +37,7 @@ Every number in this README comes from a file in this repository; the file is na
 | Stretch: agent card | [`agent_card.md`](agent_card.md) |
 | Findings, every experiment, what was rejected | [`docs/FINDINGS.md`](docs/FINDINGS.md) |
 | Submission checklist and demo-video script | [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md), [`docs/DEMO_VIDEO_SCRIPT.md`](docs/DEMO_VIDEO_SCRIPT.md) |
+| Finals: jury Q&A prep with evidence for each answer | [`docs/JURY_QA_PREP.md`](docs/JURY_QA_PREP.md) |
 
 The 3-minute demo video is in the submission's Google Drive folder.
 
@@ -234,7 +235,7 @@ Notes:
 | `results/` | Default run (`default_run*`), proof of the current file (`proof_28nov/`), live A/B runs (`live_ab_28nov/`), live LLM runs of 27 Nov (`llm_beta*/`), proof of the 27 Nov file (`proof_acc098/`) |
 | `docs/FINDINGS.md` | Every experiment, defect, decision and open weakness, with numbers |
 | `docs/FINAL_REPORT.md`, `docs/EXPLAINED.md` | 27 Nov live-buyer report and plain-language walk-through (each with a 28 Nov update at the top) |
-| `docs/SUBMISSION_CHECKLIST.md`, `docs/DEMO_VIDEO_SCRIPT.md` | Round 1 checklist and video script |
+| `docs/SUBMISSION_CHECKLIST.md`, `docs/DEMO_VIDEO_SCRIPT.md`, `docs/JURY_QA_PREP.md` | Round 1 checklist, video script, finals Q&A prep |
 | `docs/history/` | Process history, kept as written |
 
 ## Honest limits

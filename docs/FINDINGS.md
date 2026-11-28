@@ -105,6 +105,15 @@ numbers; LLM buyers often do not. This review looked for anything that would beh
 | That fix's first version marked a price as "offered" when it was only considered | a buyer repeating a price would never get it offered back | mark it only when the offer is sent | unit test `test_same_price_is_offered_back_only_once` caught it |
 | The live truth check (the organisers' own `check_text`, used as a second opinion) ran only if their module is named exactly `harness` | a renamed copy in the hidden evaluator would silently skip it | also use any loaded module named `*harness` that has `check_text` and `Context` (never the seller itself) | unit test `LiveCheckRenamedHarness` |
 
+**Tried and rejected the same night: "echo walk".** On LLM-calibrated buyers that write prices as text, the whole
+gap to clean numbers (40.88 vs 52.37) is one persona: counter-only buyers that never send accept. With clean bids we
+accept their bid; a text bid cannot legally be accepted, so they deadlock (-19.2 vs 49.2). Rule tried: in the last
+round, walk away if the buyer already countered an offer of its own price. Effect: text pool +2.5 (43.66),
+`QtyEscalator` +3.1, clean pools unchanged, `StringyNumbers` -13.3. The deciding fact came from the live data: real
+LLM buyers do bid above their own private limit, 69 of 1,970 bids (3.5%) in 41 of 433 negotiations, usually by 1-4%.
+Such a buyer rejects its own price offered back but takes a lower last-round offer, which the rule would give up;
+the rule's gain needs text prices *and* never-accepting buyers, both unobserved. Not adopted.
+
 Mutants `salvage_repeats_same_price` and `messy_bids_ignored` were added (42 in all). The teammate test
 `test_nan_inf_str_prices_ignored_for_ratio` listed `"99"` with NaN and None as junk; junk is still ignored (now
 `"abc"`), and a new test checks that a numeric text price is read.

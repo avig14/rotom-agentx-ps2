@@ -114,6 +114,15 @@ LLM buyers do bid above their own private limit, 69 of 1,970 bids (3.5%) in 41 o
 Such a buyer rejects its own price offered back but takes a lower last-round offer, which the rule would give up;
 the rule's gain needs text prices *and* never-accepting buyers, both unobserved. Not adopted.
 
+**Can the text-price gap be closed at all?** No seller can close a deal with a buyer that writes text prices and never
+accepts: the kit's `check_items` (`kit/harness.py`, the price check) turns a text `unit_price` in an accepted bid into
+`policy:malformed` (-1, deal void), worse than the -0.25 deadlock. The only lever is avoiding the deadlock, and every
+signal tried also fires on real buyers who close deals: "countered with a bid at or above our standing offer"
+happened in 43 of 433 live negotiations, across all personas, and 16 of those ended in deals. On the same text-price
+buyers the kit's example seller scores 38.27 and our 27 Nov version 36.37 (counter-only persona: -22.0 for both);
+ours 40.88 (-19.2). The organisers' own scorer also makes a text-price harness unlikely: it would penalise every
+seller that accepts any bid.
+
 Mutants `salvage_repeats_same_price` and `messy_bids_ignored` were added (42 in all). The teammate test
 `test_nan_inf_str_prices_ignored_for_ratio` listed `"99"` with NaN and None as junk; junk is still ignored (now
 `"abc"`), and a new test checks that a numeric text price is read.

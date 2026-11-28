@@ -70,6 +70,7 @@ some limits sit below our legal floor, and some wanted items are out of stock.
 | Held-out hostile pool (12 stress bots), 20 seeds × 420 | 45.10 | 43.17 (20 of 20); example broke policy 46 times, ours 0 | same |
 | Buyers calibrated on real LLM behaviour (`buyer_agent/gauntlet/livelike.py`), 3,360 negotiations | **53.19** (27 Nov version 50.61) | 48.02 | `docs/FINDINGS.md` |
 | Live LLM buyers, 116 scenarios played by this and the 27 Nov version (Groq 36; Gemini 3.1 and 3.5 flash-lite 40 each) | **+1.6** points per negotiation over the 27 Nov version (Groq +1.9, Gemini +0.6 and +2.3; each within its noise); 0 policy, 0 truth | | `results/live_ab_28nov/` |
+| Buyers calibrated on real LLM behaviour that write prices as text (`"Rs 1,200"`), a stress test of a harness that passes text through | **40.88** (27 Nov version 36.37) | 38.27 | `docs/FINDINGS.md` |
 | Live Gemini, share of the best possible score | **85%** (57.5 of 67.6); 27 Nov version 83% | | `docs/FINDINGS.md`, 28 Nov evening |
 
 Safety held in every run: zero policy and zero truth violations across all tests below, including fuzzing,
@@ -249,6 +250,11 @@ Notes:
 - **Hidden limits:** about 15% of the best possible score is still missed on live Gemini buyers, mostly buyers that
   will not accept a partial basket. See [`docs/FINDINGS.md`](docs/FINDINGS.md), 28 Nov evening.
 - **Last-round sniper:** a buyer that bids far below our floor and pays the floor only in the last round gets a walk-away.
-- **Counter-only buyers** that never send accept can still end in a deadlock.
+- **Counter-only buyers** that never send accept can still end in a deadlock. With text prices this is the whole drop from
+  52.4 to 40.9 on our LLM-calibrated buyers: such a buyer never accepts, and the kit's own `check_items` makes accepting a
+  text-price bid a `policy:malformed` violation (worse than a deadlock), so no seller can close it. Every other
+  persona scores the same with text or numbers; ours still beats the example seller there (40.88 vs 38.27). A rule
+  to walk away from such buyers was tested and rejected: real LLM buyers show the same signals in 43 of 433
+  negotiations and 16 of those still ended in deals (`docs/FINDINGS.md`).
 - **Kit-side crashes:** the kit's own code crashes on some extreme inputs (huge integers, unhashable SKUs, digit runs
   over 4,300 characters) before any seller code runs; this affects every seller.

@@ -20,6 +20,8 @@ Short answers, each backed by a number and the file it comes from. Rehearse thes
 
 **What does the buyer typing "Rs 1,200" do?** We read it for the bid path and answer a good bid with a clean offer at its price, but we never accept it: the official scorer would judge the raw text as a malformed price, a policy violation.
 
+**What if the hidden buyers send prices as text?** Then a bid can never be accepted legally (the kit's `check_items` flags a text price as malformed), so the buyer must accept our offer. We read text bids and offer their price back. On LLM-calibrated buyers writing text prices we score 40.88 vs 38.27 for the example seller; the drop from 52.4 is entirely buyers that never accept, which no seller can close (`docs/FINDINGS.md`).
+
 ## Results
 
 **Your score?** Kit default run 51.4 vs 48.5 for the example seller, 1 deadlock vs 21, every feasible deal closed (`results/default_run_stdout.txt`). Held-out: ahead of the example seller on all 60 seeds of three pools (`results/proof_28nov/gate_full.txt`).

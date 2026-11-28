@@ -1,0 +1,37 @@
+C6 compliance (3.9, stdlib)        PASS  
+unit test_adversarial              PASS  20 tests, 0.2s
+unit test_analyze_load_all         PASS  4 tests, 0.2s
+unit test_basket                   PASS  23 tests, 0.1s
+unit test_buyer_reading            PASS  21 tests, 0.1s
+unit test_crash                    PASS  17 tests, 29.2s
+unit test_curve                    PASS  9 tests, 0.1s
+unit test_decisions                PASS  26 tests, 0.2s
+unit test_equivalence              PASS  3 tests, 203.4s
+unit test_fairness                 PASS  2 tests, 6.7s
+run 20261128-180544-fake-haiku-5-5: played 1, calls 10, spent $0.0011
+results in C:\Users\priya\AppData\Local\Temp\tmp8r42s0c2\20261128-180544-fake-haiku-5-5
+unit test_gemini_backend           PASS  47 tests, 6.3s
+unit test_groq_backend             PASS  52 tests, 3.5s
+unit test_layers                   PASS  17 tests, 0.1s
+unit test_llm_beta                 PASS  35 tests, 17.9s
+unit test_primitives               PASS  14 tests, 18.0s
+unit test_robust                   PASS  18 tests, 53.2s
+unit test_text                     PASS  15 tests, 45.2s
+C1 kit seed0 n=210 score           PASS  51.46 (expect 51.46, 28 Nov seller)
+C1 deadlocks <= 1                  PASS  1
+C1 policy/truth = 0                PASS  0/0
+C1 seller crashes = 0              PASS  crash=0 text_fallback=0 gate_fallback=0
+C1 deterministic (2 runs)          PASS  
+D4 workers=8 equals workers=1      PASS  
+kit CLI evaluate.py seed0          PASS  score=51.5 policy=0 truth=0
+kit folder untouched               PASS  
+E3 abstract <= 500 words           PASS  497 words
+sel60-69/public ours 48.54  base 45.55  gain +2.99  (min seed gain +2.31, wins 10/10)  | ours viol policy 0 truth 0 deadlocks 17 | base viol policy 0 truth 0 deadlocks 455 | crash 0 fallback 0
+sel60-69/stress ours 44.40  base 42.59  gain +1.81  (min seed gain +0.67, wins 10/10)  | ours viol policy 0 truth 0 deadlocks 94 | base viol policy 27 truth 0 deadlocks 384 | crash 0 fallback 0
+sel60-69/llm ours 44.35  base 41.75  gain +2.60  (min seed gain +1.67, wins 10/10)  | ours viol policy 0 truth 0 deadlocks 50 | base viol policy 0 truth 0 deadlocks 218 | crash 0 fallback 0
+fresh70-79/public ours 48.88  base 45.87  gain +3.00  (min seed gain +2.43, wins 10/10)  | ours viol policy 0 truth 0 deadlocks 17 | base viol policy 0 truth 0 deadlocks 470 | crash 0 fallback 0
+fresh70-79/stress ours 45.45  base 43.74  gain +1.72  (min seed gain +0.50, wins 10/10)  | ours viol policy 0 truth 0 deadlocks 81 | base viol policy 19 truth 0 deadlocks 336 | crash 0 fallback 0
+fresh70-79/llm ours 44.42  base 41.75  gain +2.67  (min seed gain +1.82, wins 10/10)  | ours viol policy 0 truth 0 deadlocks 52 | base viol policy 0 truth 0 deadlocks 214 | crash 0 fallback 0
+C2 held-out pools                  PASS  all pools clean, public >= 48.5, every seed beats baseline
+
+GATE: PASS  (27 checks, 0 failed, 612s)

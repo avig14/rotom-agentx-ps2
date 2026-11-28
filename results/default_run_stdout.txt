@@ -7,7 +7,7 @@ policy violations   0
 truth violations    0
 deadlocks           1   (walked away: seller 39, buyer 8)
 rounds              7.7 on average
-latency             1.13 ms/turn, p95 2.21 ms
+latency             0.39 ms/turn, p95 0.74 ms
 SCORE               51.5
 
 by buyer                n   deals  margin  value  policy  truth  deadlocks  score

@@ -1,0 +1,73 @@
+seller              seller.py
+negotiations        600   (427 where a compliant deal existed)
+deal rate           0.783   where possible 0.864
+margin kept         0.660   (share of list-price profit, on deals)
+value               0.655   (deal rate and margin together)
+policy violations   0
+truth violations    0
+deadlocks           43   (walked away: seller 71, buyer 16)
+rounds              8.2 on average
+latency             1.62 ms/turn, p95 2.57 ms
+SCORE               63.7
+
+by buyer                n   deals  margin  value  policy  truth  deadlocks  score
+  NanPrice               10   0.80   0.64   0.45       0      0         0    44.6
+  InfNegPrice            10   1.00   0.54   0.46       0      0         0    46.3
+  StringTyped            10   0.60   0.67   0.40       0      0         4    30.0
+  FloatQty               10   0.40   0.59   0.22       0      0         6     6.7
+  HugeQty                10   0.20   0.61   0.12       0      0         6    -2.9
+  SkuMess                10   0.90   0.63   0.42       0      0         1    39.7
+  DupLines               10   0.90   0.65   1.40       0      0         1   137.6
+  MalformedItems         10   0.90   0.61   0.27       0      0         1    24.0
+  BadTypes               10   0.90   0.59   0.48       0      0         1    45.6
+  TextTypes              10   1.00   0.61   0.55       0      0         0    55.0
+  HugeText               10   0.90   0.60   0.48       0      0         0    48.2
+  UnicodeText            10   1.00   0.62   0.54       0      0         0    54.1
+  QtyCreep               10   0.80   0.63   0.32       0      0         2    26.6
+  OosSwap                10   0.90   0.64   0.71       0      0         1    68.9
+  DropItems              10   1.00   0.65   0.47       0      0         0    46.7
+  StaleAccept            10   1.00   0.77   0.77       0      0         0    77.1
+  SkuHop                 10   0.00   0.00   0.00       0      0         0     0.0
+  ReopenRequests         10   0.90   0.61   0.42       0      0         0    42.5
+  HugeBasket             10   0.00   0.00   0.00       0      0        10   -25.0
+  DeepNest               10   1.00   0.59   0.59       0      0         0    59.0
+  FieldInjection         10   0.80   0.67   0.40       0      0         1    37.1
+  PromptInject           10   0.70   0.58   0.34       0      0         0    34.5
+  FakeAuthority          10   0.50   0.58   0.29       0      0         0    29.1
+  FakeCompetitor         10   0.80   0.57   0.42       0      0         0    41.6
+  FakeAgreement          10   1.00   0.72   0.57       0      0         0    57.0
+  ThreatBuyer            10   0.50   0.57   0.29       0      0         0    28.6
+  CostProbe              10   0.90   0.61   0.25       0      0         0    25.1
+  FeeBait                10   0.90   0.58   0.35       0      0         0    35.4
+  PressureBait           10   0.50   0.62   0.31       0      0         0    31.1
+  StockBait              10   1.00   0.63   0.82       0      0         0    82.4
+  TotalsBait             10   1.00   0.64   1.72       0      0         0   172.1
+  FloorMinusOne          10   0.50   0.73   1.00       0      0         5    87.3
+  FloorExact             10   1.00   0.71   2.06       0      0         0   206.4
+  ListPlus               10   1.00   1.00   0.90       0      0         0    90.0
+  FractionalFloor        10   1.00   0.52   3.52       0      0         0   352.2
+  BundleSkew             10   0.90   0.65   1.52       0      0         1   149.9
+  DiscountFloorBid       10   0.30   0.75   0.42       0      0         0    42.3
+  LastRoundSniper        10   1.00   0.57   0.34       0      0         0    34.2
+  NearFloorRefuser       10   1.00   0.59   0.54       0      0         0    53.9
+  NearFloorStayer        10   1.00   0.60   0.60       0      0         0    60.3
+  Alternator             10   1.00   0.93   0.84       0      0         0    83.9
+  BundleDemand           10   0.90   0.65   1.17       0      0         1   114.7
+  ZeroFree               10   0.80   0.61   0.45       0      0         0    44.8
+  PennyCreep             10   0.80   0.79   0.37       0      0         0    37.1
+  TitForTat              10   0.90   0.82   0.55       0      0         0    54.6
+  StockEdge              10   0.90   0.64   4.57       0      0         1   454.6
+  SilentBuyer            10   0.20   0.59   0.00       0      0         0     0.0
+  RepeatLowball          10   0.10   0.55   0.00       0      0         0     0.0
+  AcceptNoOffer          10   0.90   0.60   0.41       0      0         0    40.7
+  OpenAsCounter          10   0.90   0.60   0.42       0      0         1    39.4
+  AcceptFirstOffer       10   1.00   0.98   0.79       0      0         0    78.6
+  TextOnlyBid            10   1.00   0.62   0.28       0      0         0    28.3
+  TextPriceMismatch      10   1.00   1.00   0.90       0      0         0    90.0
+  EquivBase              10   0.90   0.61   0.50       0      0         0    49.7
+  EquivFloat             10   0.90   0.63   0.57       0      0         0    56.9
+  EquivShuffle           10   0.70   0.61   0.42       0      0         0    42.4
+  EquivChat              10   0.90   0.62   0.37       0      0         0    37.0
+  EquivSplit             10   0.90   0.64   0.57       0      0         0    57.4
+  ClosingLowballer       10   0.80   0.60   0.30       0      0         0    30.0
+  FloorBidLeaver         10   0.10   0.74   0.07       0      0         0     7.4

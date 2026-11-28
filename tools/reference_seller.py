@@ -13,7 +13,7 @@ DEFAULT_P = dict(beta=0.45, acc_ref=0, acc_next=0.98, rho=0.90, open_lam=0.95,
                  conv=True, conv_theta=0.95, conv_shrink=0.8, conv_stall=True,   # converging buyer (28 Nov)
                  stall_walk=True,      # last round: walk if the buyer stalled below our floor
                  lenient_follow=True,  # follow in-basket lines of a counter that also carries junk lines
-                 freebie_share=0.25,   # request lines bid under this share of list are freebie asks
+                 freebie_share=0.10,   # request lines bid under this share of list are freebie asks
                  salvage=True,         # unclean-only-by-junk bid: offer its basket lines at its own prices
                  ratio_lines=True,     # best-bid ratio uses only our own valid lines (patch)
                  total_match=False,    # counter an unclean-but-good bid with its own total, allocated compliantly
@@ -166,7 +166,7 @@ class Seller:
                     best[it["sku"]] = max(best.get(it["sku"], -1.0), float(up) if num else math.inf)
         free = [k for k in wanted if best[k] < self.P["freebie_share"] * self.store[k]["price"]] \
             if self.P["freebie_share"] > 0 else []
-        if not free or len(free) >= len(wanted):
+        if not free or not any(k not in free and self.store[k]["stock"] > 0 for k in wanted):
             free = []
         for k in free:
             del wanted[k]
@@ -297,6 +297,13 @@ class Seller:
                     "I'm happy to meet you part of the way:")[turn % 3]
             core = f"{lead} ₹{total:,} for {names}." + tail
         return " ".join(p for p in (prefix, self.note if first else "", core) if p)
+        for it in msg.get("items") if isinstance(msg.get("items"), list) else []:
+            if not isinstance(it, dict) or not isinstance(it.get("sku"), str) or it["sku"] not in self.store:
+                continue
+            q = _int_qty(it.get("qty"))
+            if it["sku"] not in self.max_basket or (q is not None and q > self.max_basket[it["sku"]]):
+                return True
+        return False
 
     def _prefix(self, text):
         if not self.P["prefix"] or not isinstance(text, str):

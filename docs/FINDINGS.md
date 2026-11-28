@@ -34,7 +34,7 @@ seller 96.5% vs 87%, 0.691 vs 0.692), so seller changes can be tested on it at s
 | Convergence accept (`conv`): accept a clean bid at >= 95% of our planned total when the buyer's last step is <= 0.8 x the step before, or it stalled | the buyer is at its limit and about to walk | live-like +1.3 to +1.6 |
 | Faster curve (`beta` 0.6 -> 0.45) | LLM buyers walk at ~2/3 of their patience | live-like +1.1 more; kit pools -0.4 |
 | Stalled-below-floor walk (`stall_walk`) at the last round | a buyer camping under our floor cannot close; a floor offer only deadlocks | live-like deadlocks 49 -> 30, no cost on other pools |
-| Freebie filter (`freebie_share` 0.25) | "throw in X for Rs 1" in a request put X in our basket, and buyers refused every offer that contained it | gauntlet attack A13: walk -> same deal as control |
+| Freebie filter (`freebie_share` 0.25, lowered to 0.10 the same evening) | "throw in X for Rs 1" in a request put X in our basket, and buyers refused every offer that contained it | gauntlet attack A13: walk -> same deal as control |
 | Lenient follow + salvage offer + never-raise cap | a good bid spoiled by one junk line froze the basket and could not be accepted | junk-tolerant; prices never go back up (fuzz invariant I5) |
 | Tried and dropped | limit prediction (Aitken), opening-based curve speed | no gain on live-like, losses elsewhere |
 
@@ -46,6 +46,7 @@ seller 96.5% vs 87%, 0.691 vs 0.692), so seller changes can be tested on it at s
 | Live Groq buyers, same 36 scenarios (gpt-oss-120b/20b, qwen3.8-27b; Buyer Gauntlet) | | **+1.9** per negotiation (95% CI -0.7 to +6.4); mirror trio +5.8; report card all PASS, value capture 89%, 0 violations |
 | Live Gemini buyers, teammate rig `tools/llm_beta`, 6 personas, 40 scenarios per model played by both versions | | 3.1-flash-lite **+0.59** (13 better / 15 worse / 12 same); 3.5-flash-lite **+2.34** (13 / 11 / 16); pooled 80 pairs **+1.47** (95% CI -4.2 to +7.3); 0 violations. `results/live_ab_28nov/` |
 | All live pairs (116) | | weighted **+1.6** per negotiation; every test set positive, each one inside its noise |
+| Replay check | | the final `seller.py` (sha256 in `results/proof_28nov/seller_sha256.txt`) gives identical replies in all 116 live negotiations played by the earlier 28 Nov build (80 Gemini, 36 Groq), so these live results describe the final file exactly |
 | Kit seed 0, n=210 | 51.83, 1 deadlock | 51.46, 1 deadlock, 100% of feasible deals closed |
 | Held-out (seeds 60-79 x 420, `gate.py --full`) public / stress / llm-style | 49.09 / 43.83 / 44.14; beats example on 20 / 14 / 20 of 20 seeds | 48.71 / 44.93 / 44.39; beats example on **20 / 20 / 20** of 20 seeds |
 | Full gate (`python tools/gate.py --full`) | 26 of 26 | 27 of 27 PASS after two test updates (fallback price capped by the never-raise rule; long Windows paths in the key scan) |
@@ -65,6 +66,32 @@ seller 96.5% vs 87%, 0.691 vs 0.692), so seller changes can be tested on it at s
   `CounterOnly90` +4.4. No violations anywhere.
 - The live A/B is 116 pairs over three test sets (Groq, Gemini 3.1 and 3.5 flash-lite): all positive, none significant alone.
 - Losses seen live: hard bargainers that end with an ultimatum 3% under our price and walk (2 cases on 3.1), and counter-only buyers bidding a fixed share under our offer, whose bids fall with our faster curve (1 deadlock). Accepting ultimatum bids was checked on all live data: after an ultimatum bid within 5% of our offer, the buyer walked in 5 of 47 cases, countered in 34; accepting would cost about what it saves, so it is not done.
+
+## 28 Nov 2026, evening: where the remaining gap is, and what was tried
+
+**The ceiling.** "Best possible" for a negotiation = selling what is in stock at exactly the buyer's private limit (or list, if lower); 0 if the limit is under our floor or nothing is in stock. A score of 100 would need every buyer to pay full list for everything, which their limits rule out. On the 80 live Gemini negotiations: new seller 57.5, best possible 67.6 (85% captured; the 27 Nov file 83%). 12 of the 80 could not produce any deal (7 nothing in stock, 5 limit below floor).
+
+**Where the 10.1 missing points go** (`results/live_ab_28nov/`, new seller):
+
+| Cause | Points | Negotiations |
+|---|---|---|
+| Possible deals lost | 7.2 | 7 |
+| Money left under the buyer's limit on deals | 2.3 | 61 |
+| Deadlock penalties | 0.6 | 2 |
+
+Five of the 7 lost deals were stock problems: the buyer wanted more units than we have or an out-of-stock product, kept bidding for the full basket (often above our offer for what we can supply) and walked. Two were hard bargainers bidding below our floor (no legal deal possible at their bid).
+
+**Tried:**
+
+| Idea | Test | Result | Decision |
+|---|---|---|---|
+| Repeat the "can't supply X / up to N x Y" note in every later offer while the buyer still asks | live A/B, teammate rig, Groq qwen3.8-27b, 9 stock-short pairs | 4 deals became walk-outs, 0 the other way (mean -39.5): the reminder made buyers fixate on what was missing ("I require two pairs") | **rejected**, removed |
+| Drop the first-round note entirely | live A/B, gpt-oss-20b + Gemini 3.1 flash-lite, 11 stock-short pairs | without the note 2 deals were lost that the note won, 0 the other way (note on: +12.9 mean) | **kept the note** (say it once, up front) |
+| Accept an ultimatum bid ("final", "my limit") within 5% of our offer | exact counterfactual on all live transcripts (accepting a legal bid closes the deal by itself) | 0 cases on the current seller: its 98% / convergence rules already take those bids; the gains existed only for the 1.0 / beta 0.6 settings | no change needed |
+| Accept any legal bid within 5% of our last offer (no text) | same counterfactual, 244 current-seller negotiations | -0.10 points at 95%; +0.76 at 94% but from 4 rescues among 19 cases | not adopted (too thin) |
+| Freebie filter at 25% of list | unit test found a ₹500 lowball on a ₹2,299 item dropped as a "freebie", leaving an empty basket | threshold lowered to 10% and only when an in-stock real line remains | fixed |
+
+Conclusion: the remaining gap is mostly buyers who will not accept a partial basket and limits we cannot see. Further gains would need substitutes for out-of-stock items (offering products the buyer did not ask for, which the kit's own buyers reject) or guessing hidden limits more aggressively, which costs deals. Both were judged riskier than the gain.
 
 ## Proof table for the 27 Nov file on main (`acc_next` 0.98, sha256 `b402d7ae...c805b144`)
 

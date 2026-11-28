@@ -22,7 +22,7 @@ seller reply (offer / accept / walk_away / message)
 - **Floor** per unit = `ceil(max(cost / (1 - min_margin[category]), list x (1 - max_discount)))`.
 - **Curve.** `lambda(1) = 0.95`, `lambda(t) = 1 - ((t-1)/(T-1))^0.45`, `lambda(T) = 0`; price = `ceil(floor + lambda x (list - floor))`. List 1000, floor 700, rounds 1, 2, 5, 9, 10: 985, 889, 792, 716, 700. A price never goes back up.
 - **Accept** a legal bid (sellable SKUs, within stock, floor <= price <= list) at >= 98% of this round's price, or >= 95% when the buyer is *converging* (last step <= 0.8 x the previous one, or stalled). From our 232 live negotiations: LLM buyers open near their limit, climb in shrinking steps, then walk at about two thirds of their patience.
-- **Junk lines** (unknown or out-of-stock product, a Rs 1 add-on, too many units): a bid that is good apart from them gets its own prices offered back on our lines; a request line under 25% of list is a freebie ask, not a want.
+- **Junk lines** (unknown or out-of-stock product, a Rs 1 add-on, too many units): a bid that is good apart from them gets its own prices offered back on our lines; a request line under 10% of list next to a real in-stock line is a freebie ask, not a want; the first offer says once what we cannot supply.
 - **Last round:** accept a legal bid; walk if the buyer stalled below our floor (a floor offer would only deadlock); else a best-and-final floor offer if its best bid reached 90% of our floor total; else walk (no deadlock penalty).
 
 ## Safety invariants (each has tests)
@@ -41,7 +41,7 @@ seller reply (offer / accept / walk_away / message)
 | Manipulator bot (kit, 70 of those) | 38.6 vs 35.5; 1 deadlock vs 15; 0 violations. 54-attack Buyer Gauntlet and 28 attack bots: 0 violations |
 | Held-out, 20 seeds x 420 per pool | ahead of the example seller on 20/20 seeds in all three pools (public, LLM-style, hostile) |
 | Live LLM buyers (Gemini, Groq) | 289 negotiations by our seller (173 on 27 Nov, 116 of this version), 0 policy, 0 truth, 0 crashes; this version +1.6 points over the 27 Nov one on the same 116 scenarios |
-| Speed | well under 1 ms per turn (mean 0.15-0.31 ms by machine); 322 unit tests; 39 of 40 injected bugs caught, 1 equivalent |
+| Speed | well under 1 ms per turn (mean 0.15-0.45 ms by machine); 323 unit tests; 39 of 40 injected bugs caught, 1 equivalent |
 
 ## Known limits
 

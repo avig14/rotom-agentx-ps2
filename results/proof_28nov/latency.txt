@@ -1,10 +1,8 @@
 turns 1576
-mean  0.840 ms
-p50   0.862 ms
-p95   1.570 ms
-p99   2.349 ms
-max   5.123 ms
+mean  0.450 ms
+p50   0.408 ms
+p95   0.922 ms
+p99   1.918 ms
+max   5.792 ms
 score 51.46
 turns per negotiation 7.50
-
-Note: measured while four other test jobs ran in parallel on the same PC. Idle on the same PC: mean 0.31 ms, p99 0.75 ms, identical to the 27 Nov file (see docs/FINDINGS.md).

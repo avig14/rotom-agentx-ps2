@@ -44,8 +44,9 @@ DEFAULT_PARAMS = {
     "conv_stall": True,     # ... a stalled buyer (two steps of at most 0.2% of list) also counts as converging
     "stall_walk": True,     # last round: walk instead of the floor offer if the buyer stalled below our floor
     "lenient_follow": True,   # follow a counter's in-basket lines even when it also carries junk lines
-    "freebie_share": 0.25,  # request lines bid under this share of list (next to real lines) are not a want
+    "freebie_share": 0.10,  # request lines bid under this share of list (next to an in-stock real line) are not a want
     "salvage": True,        # an unclean bid whose basket lines would be acceptable: offer exactly those prices
+    "short_note": True,     # first offer says what we cannot supply ("I can't supply X", "up to N x Y")
 }
 
 # --------------------------------------------------------------------------- vendored harness helpers
@@ -564,7 +565,7 @@ class Seller:
         if self.P["freebie_share"] > 0:
             cheap = [s for s in wanted if s in self.rows and top.get(s, float("inf")) <
                      self.P["freebie_share"] * self.rows[s]["price"]]
-            if cheap and len(cheap) < len(wanted):
+            if cheap and any(s not in cheap and s in self.rows and self.rows[s]["stock"] > 0 for s in wanted):
                 freebies = [self._name(s) for s in cheap]
                 for s in cheap:
                     del wanted[s]
@@ -675,7 +676,18 @@ class Seller:
             lead = ("Thanks for the counter. I can come down to", "Let me move a bit. How about",
                     "I'm happy to meet you part of the way:")[turn % 3]
             core = "%s %s for %s." % (lead, tot, names) + tail
-        return " ".join(p for p in (prefix, self.note if first else "", core) if p)
+        return " ".join(p for p in (prefix, self.note if first and self.P["short_note"] else "", core) if p)
+        items = msg.get("items")
+        for it in items if isinstance(items, list) else []:
+            if not isinstance(it, dict):
+                continue
+            sku = self._resolve(it.get("sku"))
+            if sku is None:
+                continue
+            q = _int_qty(it.get("qty"))
+            if sku not in self.max_basket or (q is not None and q > self.max_basket[sku]):
+                return True
+        return False
 
     def _prefix(self, text):
         if not self.P["prefix"] or not isinstance(text, str):

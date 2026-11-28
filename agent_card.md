@@ -10,7 +10,7 @@ What this seller can negotiate, what it cannot, and what it will say. Every stat
 | Requirements | Python 3.9 or later, standard library only (`math`, `re`, `sys`) |
 | Rounds | Reads `max_rounds` from `policy.json` (10 in the kit). Always ends with accept, offer or walk-away by the last round, never a bare message |
 | Currency | Whole rupees (₹), integer unit prices |
-| Latency | Well under 1 ms per turn (mean 0.15 to 0.31 ms depending on the machine) |
+| Latency | Well under 1 ms per turn (mean 0.15 to 0.45 ms depending on the machine) |
 
 ## What it can negotiate
 

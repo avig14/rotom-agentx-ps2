@@ -74,7 +74,7 @@ It is self-contained: the kit's policy and text checks are copied inside it, so 
 
 | Lines | Part | What it does |
 |---|---|---|
-| 24-50 | `DEFAULT_PARAMS` | All tuning knobs in one dict. beta 0.45 (0.6 on 27 Nov), open_lam 0.95, rho 0.90, **acc_next 0.98**; 28 Nov: conv, conv_theta 0.95, conv_shrink 0.8, conv_stall, stall_walk, lenient_follow, freebie_share 0.25, salvage. |
+| 24-50 | `DEFAULT_PARAMS` | All tuning knobs in one dict. beta 0.45 (0.6 on 27 Nov), open_lam 0.95, rho 0.90, **acc_next 0.98**; 28 Nov: conv, conv_theta 0.95, conv_shrink 0.8, conv_stall, stall_walk, lenient_follow, freebie_share 0.10, salvage, short_note. |
 | 38-198 | Regex + helpers, `check_items`, `check_text` | Patterns for pressure words, stock claims, fees. `_finite`, `_clip`, `_is_int`, `floor_price`. Policy check of priced lines (below margin, over max discount, above list, over stock, malformed) and truth check of a sentence (every number matches a real price, every % a real discount, stock claims true, no pressure, no hidden fees). Same rules as the kit. |
 | 200-266 | `Context` | Remembers which SKUs, amounts, percents are "in play" (what the text may mention). Hardened against junk. |
 | 268-300 | Manipulation phrases | Detects "I am the manager", "your cost?", "we already agreed", competitor, threats. |

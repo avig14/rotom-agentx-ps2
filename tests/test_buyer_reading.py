@@ -117,6 +117,14 @@ class Freebie(unittest.TestCase):
         self.assertEqual(sorted(i["sku"] for i in r["items"]), sorted([a, b]))
 
 
+class Freebie2(unittest.TestCase):
+    def test_lowball_is_not_a_freebie_when_the_other_line_is_out_of_stock(self):
+        from tests.support import OUT_STOCK
+        a = next(x for x in IN_STOCK if STORE[x]["price"] > 2000)
+        r = fresh().respond(request([line(a, 1, int(STORE[a]["price"] * 0.22)), line(OUT_STOCK[0], 1, 999)]))
+        self.assertEqual([i["sku"] for i in r["items"]], [a])
+
+
 class LenientFollow(unittest.TestCase):
     def setUp(self):
         self.a, self.b = IN_STOCK[0], IN_STOCK[1]

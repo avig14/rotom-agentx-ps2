@@ -47,6 +47,19 @@ MUTANTS = [
     ("split_merge_ignores_cap", "if not need_price or out[k][2] != price or out[k][1] + qty > cap[sku]:", "if not need_price or out[k][2] != price:"),
     ("split_merge_removed", "if not need_price or out[k][2] != price or out[k][1] + qty > cap[sku]:", "if True:"),
     ("buyer_text_echoed", "with you.\"\n        return \"\"\n", "with you.\"\n        return text[:60]\n"),
+    # 28 Nov rules: reading the bid path, junk-tolerant baskets, never-raise cap
+    ("conv_off", "\"conv\": True,", "\"conv\": False,"),
+    ("conv_theta_ignored", "and sum(q * p for _, q, p in bid) >= self.P[\"conv_theta\"] * planned(bid):", "and True:"),
+    ("conv_growing_steps_accepted", "return a > 0 and b <= self.P[\"conv_shrink\"] * a", "return a > 0"),
+    ("conv_drop_accepted", "        if b < -1e-9:\n            return False", "        if False:\n            return False"),
+    ("stall_walk_off", "if self.P[\"stall_walk\"] and self._stalled_below_floor():", "if False:"),
+    ("stall_walk_above_floor", "return ls > 0 and h[-1] < 0.99 * fl / ls", "return ls > 0"),
+    ("freebie_off", "\"freebie_share\": 0.25,", "\"freebie_share\": 0.0,"),
+    ("freebie_drops_single_line", "if cheap and len(cheap) < len(wanted):", "if cheap:"),
+    ("lenient_follow_on_split_bid", "and len({it[\"sku\"] for it in items}) == len(items):", ":"),
+    ("salvage_below_floor", "if not self.floor[s] <= price <= self.rows[s][\"price\"] or q != self.basket[s]:", "if price > self.rows[s][\"price\"] or q != self.basket[s]:"),
+    ("salvage_threshold_ignored", "if st >= self.P[\"acc_next\"] * planned(ls) or", "if True or"),
+    ("never_raise_cap_removed", "it[\"unit_price\"] = min(it[\"unit_price\"], self.offered.get(it[\"sku\"], it[\"unit_price\"]))", "it[\"unit_price\"] = it[\"unit_price\"]"),
 ]
 
 # Mutants that are semantically equivalent given other layers. Each entry needs a written reason.

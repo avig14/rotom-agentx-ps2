@@ -78,8 +78,8 @@ Layers: L1 reads only structured fields, L2 keeps the best-bid ledger, L3 builds
 
 | Test | Result |
 |---|---|
-| Unit tests | 321 across 16 modules, all pass (gate) |
-| Mutation test (`tools/mutants.py`) | 28 injected bugs: 27 caught by the tests, 1 survives and is documented as equivalent (it changes no behaviour, see `tools/mutants.py`) |
+| Unit tests | 322 across 16 modules, all pass (gate) |
+| Mutation test (`tools/mutants.py`) | 40 injected bugs (12 of them in the 28 Nov rules): 39 caught by the tests, 1 survives and is documented as equivalent (it changes no behaviour). `results/proof_28nov/mutants_fast.txt` |
 | Stateful fuzzing, kit-safe moves (`tools/fuzz.py`) | 20,000 negotiations, 0 failures |
 | Fuzzing with junk inputs | 20,000 negotiations, 0 failures |
 | Fuzzing with 1, 2, 3, 10 and 25 rounds | 3,000 negotiations, 0 failures |
@@ -117,7 +117,7 @@ Notes:
 | `seller.py` | The agent. Class `Seller(store, policy)` with `start(negotiation_id)` and `respond(message)` |
 | `ABSTRACT.md`, `ARCHITECTURE_1PAGE.md`, `agent_card.md` | The submission documents |
 | `kit/` | The organisers' starter kit, copied unchanged (identical sha256 to the original files) |
-| `tests/` | 321 unit tests in 16 modules (`unittest` only) |
+| `tests/` | 322 unit tests in 16 modules (`unittest` only) |
 | `tools/` | Gate, benchmark, fuzzer, attack and blind red-team buyers, mutation test, compliance check, live-LLM buyer rig (`tools/llm_beta/`) |
 | `results/` | Default run log and output, held-out benchmark, fuzz / attack / blind red-team outputs (`proof_acc098/`), live LLM buyer runs and their analysis (`llm_beta/`, `llm_beta_groq/`) |
 | `docs/FINAL_REPORT.md` | Live-buyer results, strengths, weaknesses, decision on `acc_next` |

@@ -1,0 +1,3 @@
+negotiations run: 3000  (kit-side harness crashes, not ours: 0)  time 43s
+ended: buyer_walked=525, deadlock=1033, deal=1267, seller_walked=175
+FAILURES: 0

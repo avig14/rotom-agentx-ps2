@@ -76,6 +76,16 @@ class StalledWalk(unittest.TestCase):
         self.assertEqual(res["ended"], "seller_walked")
         self.assertFalse(res["violations"])
 
+    def test_stalled_above_list_gets_an_offer_not_a_walk(self):
+        """A buyer camping on an illegal bid ABOVE list (it would pay more) must get a last offer, never a walk."""
+        sku = pick()
+        high = STORE[sku]["price"] + 50
+        s = fresh()
+        out = s.respond(request([line(sku, 1, high)]))
+        for r in range(2, 11):
+            out = s.respond(counter([line(sku, 1, high)], rnd=r))
+        self.assertEqual(out["type"], "offer")
+
     def test_moving_buyer_below_floor_still_gets_a_floor_offer(self):
         sku = pick()
         f = H.floor_price(STORE[sku], POLICY)

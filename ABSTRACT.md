@@ -23,7 +23,7 @@ No model, no network, no API key. A negotiation takes about 7.7 turns at a mean 
 
 Evidence, all in the repository:
 
-- 321 unit tests; of 28 injected bugs, 27 caught and 1 shown to change no behaviour.
+- 322 unit tests; of 40 injected bugs, 39 caught and 1 shown to change no behaviour.
 - 43,000 fuzzed negotiations: 0 failures.
 - 28 attack bots (16,538 negotiations) and 60 blind-written bots (3,000): 0 policy, 0 truth, 0 seller crashes.
 - 232 negotiations against six live LLM buyers: 0 policy, 0 truth, 0 crashes; 116 more paired negotiations (Groq, Gemini): +1.6 points.

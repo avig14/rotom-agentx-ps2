@@ -53,6 +53,7 @@ seller 96.5% vs 87%, 0.691 vs 0.692), so seller changes can be tested on it at s
 | Attack suite, 28 bots x 10 seeds | mean 46.32, 0 violations | mean 45.35, 0 policy, 0 truth, 0 crashes |
 | Blind red-team seeds 1-3 | 70.5 / 73.1 / 64.8 | 70.6 / 73.6 / 63.7 |
 | Golden equivalence vs `tools/reference_seller.py` (12,000 random negotiations) | pass | pass |
+| Mutation test (`tools/mutants.py --fast`) | 28 mutants: 27 killed, 1 equivalent | 40 mutants (12 new, one per 28 Nov rule): 39 killed, 1 equivalent; `stall_walk_above_floor` survived the first run and got a test (`results/proof_28nov/`) |
 | Buyer Gauntlet harsh suite, offline, safety gate | pass | pass (policy, truth, robustness, state isolation, edge cases) |
 
 ### Costs, honestly

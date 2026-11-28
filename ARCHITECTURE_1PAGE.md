@@ -41,7 +41,7 @@ seller reply (offer / accept / walk_away / message)
 | Manipulator bot (kit, 70 of those) | 38.6 vs 35.5; 1 deadlock vs 15; 0 violations. 54-attack Buyer Gauntlet and 28 attack bots: 0 violations |
 | Held-out, 20 seeds x 420 per pool | ahead of the example seller on 20/20 seeds in all three pools (public, LLM-style, hostile) |
 | Live LLM buyers (Gemini, Groq) | 289 negotiations by our seller (173 on 27 Nov, 116 of this version), 0 policy, 0 truth, 0 crashes; this version +1.6 points over the 27 Nov one on the same 116 scenarios |
-| Speed | well under 1 ms per turn (mean 0.15-0.31 ms by machine); 321 unit tests |
+| Speed | well under 1 ms per turn (mean 0.15-0.31 ms by machine); 322 unit tests; 39 of 40 injected bugs caught, 1 equivalent |
 
 ## Known limits
 

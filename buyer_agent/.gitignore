@@ -1,0 +1,11 @@
+# secrets: never commit
+.env
+.claude/settings.local.json
+
+# generated
+.cache/
+results/
+__pycache__/
+*.pyc
+kit/base.jsonl
+probe/

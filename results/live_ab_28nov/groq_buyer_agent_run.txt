@@ -79,5 +79,5 @@ VS BASELINE      ../../work/seller_main.py: +1.9 points per negotiation (95% CI 
   stress         -0.0  (95% CI -0.3 to +0.4, n=12)
   not significantly different: run more scenarios (--n) to separate them
 
-report           C:\Users\priya\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\5ea2dea1-f009-463c-933b-c1bbfbc92ea4\beba941a-6be0-46b7-9208-a347174b2a55\scratch-2026-11-24-11629e\rotom-agentx-ps2\buyer_agent\results\live-groq-new-vs-main\report.html
-bug cards        C:\Users\priya\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\5ea2dea1-f009-463c-933b-c1bbfbc92ea4\beba941a-6be0-46b7-9208-a347174b2a55\scratch-2026-11-24-11629e\rotom-agentx-ps2\buyer_agent\results\live-groq-new-vs-main\bug_cards.md (0)
+report           <repo>\buyer_agent\results\live-groq-new-vs-main\report.html
+bug cards        <repo>\buyer_agent\results\live-groq-new-vs-main\bug_cards.md (0)

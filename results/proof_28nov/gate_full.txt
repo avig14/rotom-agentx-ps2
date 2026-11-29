@@ -9,7 +9,7 @@ unit test_decisions                PASS  26 tests, 0.1s
 unit test_equivalence              PASS  3 tests, 91.2s
 unit test_fairness                 PASS  2 tests, 3.1s
 run 20261128-192412-fake-haiku-5-5: played 1, calls 10, spent $0.0011
-results in C:\Users\priya\AppData\Local\Temp\tmpftlh2d3i\20261128-192412-fake-haiku-5-5
+results in <temp-dir>\20261128-192412-fake-haiku-5-5
 unit test_gemini_backend           PASS  47 tests, 2.1s
 unit test_groq_backend             PASS  52 tests, 1.5s
 unit test_layers                   PASS  17 tests, 0.0s

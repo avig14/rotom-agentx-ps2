@@ -137,10 +137,19 @@ class LedgerG0(unittest.TestCase):
         a = IN_STOCK[0]
         s = fresh()
         s.respond(request([line(a, 1)]))
-        for p in (float("nan"), float("inf"), "99", None, True):
+        for p in (float("nan"), float("inf"), "abc", None, True):
             s.respond(counter([line(a, 1, p)]))
         self.assertFalse(s.seen_bid)
         self.assertEqual(s.best_ratio, 0.0)
+
+    def test_numeric_text_price_is_read_for_ratio(self):
+        """28 Nov: LLM buyers write prices as text ("99", "Rs 1,200"); they count for the ledger, never for accepting."""
+        a = IN_STOCK[0]
+        s = fresh()
+        s.respond(request([line(a, 1)]))
+        s.respond(counter([line(a, 1, "99")]))
+        self.assertTrue(s.seen_bid)
+        self.assertAlmostEqual(s.best_ratio, 99 / s.floor[a])
 
     def test_best_ratio_is_running_max(self):
         a = IN_STOCK[0]

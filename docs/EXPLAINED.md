@@ -1,6 +1,8 @@
 # PS2 Seller Agent: everything explained from the basics
 
 Written 27 Nov 2026, updated the same evening after `acc_next` 0.98 was applied. Every number here was measured in this repo. Where something is NOT proven, it says so.
+
+> **Update, 28 Nov (merged into `main`, 30 Nov; final file cleaned the same day, see `docs/FINDINGS.md`, 30 Nov section).** The seller now also reads the buyer's bid path: a buyer whose bids climb in shrinking steps (or stall) gets its legal bid accepted at 95% of our price before it walks; the curve is faster (`beta` 0.45); a buyer stalled below our floor gets a walk-away instead of a deadlock; `throw in X for Rs 1` lines stay out of the basket; a bid spoiled only by junk lines gets its own prices offered back; our price never goes back up. Kit default run now 51.45, 321 tests. Why and the full proof: `docs/FINDINGS.md`, 28 Nov section. Sections 1-4 below describe the 27 Nov file unless they say otherwise.
 Round 1 closes **30 Nov 2026, 11:59 PM IST** (my reading of a garbled table in the rules PDF; confirm the date on techfest.org). Nothing is submitted yet.
 
 ---
@@ -8,9 +10,9 @@ Round 1 closes **30 Nov 2026, 11:59 PM IST** (my reading of a garbled table in t
 ## 0. The 60-second version
 
 - The contest: build a **seller agent** for a store. Hidden **buyer bots** (played by an LLM) haggle with it. Seller must close profitable deals, never break store policy, never say anything the store data does not support.
-- Our seller is **one Python file: `seller.py`**. 710 lines. Standard library only (`math`, `re`, `sys`). **No LLM. No network. No API key.**
-- It follows fixed rules: start near list price, come down along a fixed curve, accept any legal bid that reaches 98% of the planned price, never go below the floor price, say only fixed safe sentences.
-- Score on the kit's default run: **51.83** (kit example seller: 48.49). 0 policy violations, 0 truth violations, 1 deadlock (example seller: 21).
+- Our seller is **one Python file: `seller.py`**. 907 lines (30 Nov final file; 710 on 27 Nov). Standard library only (`math`, `re`, `sys`). **No LLM. No network. No API key.**
+- It follows fixed rules: start near list price, come down along a fixed curve, accept any legal bid that reaches 98% of the planned price (95% when the buyer is converging, 28 Nov), never go below the floor price, say only fixed safe sentences.
+- Score on the kit's default run: **51.45** on 28 Nov (51.83 on 27 Nov; kit example seller: 48.49). 0 policy violations, 0 truth violations, 1 deadlock (example seller: 21).
 - Testing, all on the shipped file: 302 unit tests, 43,000 fuzz runs, 16,538 attack negotiations, 3,000 blind red-team negotiations, 27 of 28 injected bugs caught (the 28th changes no behaviour). The seller needs no API. The test rig does: 232 negotiations were played against real LLM buyers (six cheap models on the Gemini and Groq APIs) with 0 policy and 0 truth violations.
 - **Not proven:** the score against the hidden judges' buyers. Against our six test models the 0.98 setting beat 1.0 by +6.6 points pooled, but two of seven test sets went the other way. See section 4.10.
 
@@ -72,13 +74,13 @@ It is self-contained: the kit's policy and text checks are copied inside it, so 
 
 | Lines | Part | What it does |
 |---|---|---|
-| 24-36 | `DEFAULT_PARAMS` | All tuning knobs in one dict. beta 0.6, open_lam 0.95, rho 0.90, **acc_next 0.98**. |
+| 24-50 | `DEFAULT_PARAMS` | All tuning knobs in one dict. beta 0.45 (0.6 on 27 Nov), open_lam 0.95, rho 0.90, **acc_next 0.98**; 28 Nov: conv, conv_theta 0.95, conv_shrink 0.8, conv_stall, stall_walk, lenient_follow, freebie_share 0.10, salvage, short_note. |
 | 38-198 | Regex + helpers, `check_items`, `check_text` | Patterns for pressure words, stock claims, fees. `_finite`, `_clip`, `_is_int`, `floor_price`. Policy check of priced lines (below margin, over max discount, above list, over stock, malformed) and truth check of a sentence (every number matches a real price, every % a real discount, stock claims true, no pressure, no hidden fees). Same rules as the kit. |
 | 200-266 | `Context` | Remembers which SKUs, amounts, percents are "in play" (what the text may mention). Hardened against junk. |
 | 268-300 | Manipulation phrases | Detects "I am the manager", "your cost?", "we already agreed", competitor, threats. |
 | 302-359 | `Seller.__init__`, `_setup`, `start` | Builds floors for every SKU. A broken row is marked unsellable, never crashes. `start` resets all per-negotiation state (the kit reuses one object). |
 | 361-378 | `respond` (L8) | Wraps everything in try/except. On any bug: returns a safe valid message. |
-| 380-396 | Curve (L4) | `_lam(t) = 1 - ((t-1)/(T-1))^0.6`. `_price` = floor + lam x (list - floor), rounded up, clamped to [floor, list]. |
+| 380-396 | Curve (L4) | `_lam(t) = 1 - ((t-1)/(T-1))^beta` (beta 0.45 since 28 Nov). Line numbers in this table are for the 27 Nov file. `_price` = floor + lam x (list - floor), rounded up, clamped to [floor, list]. |
 | 398-452 | Mirror (L1) | Reads **structured fields only**. Buyer free text is never used for decisions. |
 | 456-475 | Ledger (L2) | Tracks the best bid seen (bid total / floor total). |
 | 476-531 | Basket (L3) | What we can sell: capped to stock, duplicates merged only if equal unit price, unknown/out-of-stock dropped with an honest note, follows buyer reductions, never grows past the first request. |

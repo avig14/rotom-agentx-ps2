@@ -1,0 +1,21 @@
+{
+ "run_id": "20261128-135630-gemini-gemini-3.1-flash-lite",
+ "client": "gemini",
+ "model": "gemini-3.1-flash-lite",
+ "n": 40,
+ "seed": 7,
+ "arms": [
+  "main",
+  "new"
+ ],
+ "variant": "natural",
+ "cap_usd": 2.0,
+ "spent_usd": 0.11518,
+ "calls": 431,
+ "tripped": "",
+ "aborted": [],
+ "played": 80,
+ "resumed_from": null,
+ "skipped_already_done": 0,
+ "events": []
+}

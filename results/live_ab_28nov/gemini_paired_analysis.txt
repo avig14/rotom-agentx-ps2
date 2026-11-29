@@ -1,0 +1,7 @@
+gemini-3.1-flash-lite: 40 pairs  main 60.71  new 61.30  diff +0.59 [95% CI -10.04, +10.89]  better 13 worse 15 same 12  new violations 0
+   by persona: basket_changer +22.9 (n=6), cooperative +0.6 (n=7), counter_only -18.1 (n=6), hard_bargainer -21.7 (n=7), manipulator +10.8 (n=7), polite_haggler +9.6 (n=7)
+   outcome changes main->new: buyer_walked->deal 4, deal->buyer_walked 2, deal->deadlock 1
+gemini-3.5-flash-lite: 40 pairs  main 51.45  new 53.80  diff +2.34 [95% CI -2.20, +8.36]  better 13 worse 11 same 16  new violations 0
+   by persona: basket_changer -0.4 (n=6), cooperative +20.1 (n=7), counter_only -5.0 (n=6), hard_bargainer +1.0 (n=7), manipulator -2.5 (n=7), polite_haggler -0.7 (n=7)
+   outcome changes main->new: buyer_walked->deal 2, buyer_walked->deadlock 1, buyer_walked->seller_walked 1
+POOLED: 80 pairs  diff +1.47 [95% CI -4.22, +7.31]

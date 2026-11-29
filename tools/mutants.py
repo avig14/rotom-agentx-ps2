@@ -41,12 +41,27 @@ MUTANTS = [
     ("unsellable_first_always_asks", "                    if t >= self.T:\n                        return self._walk(\"Sorry, I can't supply those items right now.\")\n", "                    if False:\n                        return self._walk(\"Sorry, I can't supply those items right now.\")\n"),
     ("alias_clash_not_dropped", "self.alias = {k: v for k, v in seen.items() if k not in clash}", "self.alias = dict(seen)"),
     ("alias_used_for_accepting", "            sku, qty, price = it.get(\"sku\"), it.get(\"qty\"), it.get(\"unit_price\")\n            if not isinstance(sku, str) or sku not in cap:", "            sku, qty, price = self._resolve(it.get(\"sku\")), it.get(\"qty\"), it.get(\"unit_price\")\n            if not isinstance(sku, str) or sku not in cap:"),
-    ("ratio_ignores_good_lines_on_one_bad", "                lines.append((sku, min(qty, cap[sku]), price))\n        if not lines:\n            return\n", "                lines.append((sku, min(qty, cap[sku]), price))\n            else:\n                return\n        if not lines:\n            return\n"),
+    ("ratio_ignores_good_lines_on_one_bad", "                lines.append((sku, min(qty, cap[sku]), price))\n        if not lines:   # nothing strictly typed", "                lines.append((sku, min(qty, cap[sku]), price))\n            else:\n                return\n        if not lines:   # nothing strictly typed"),
     ("curve_not_monotone", "return 1.0 - ((t - 1) / (self.T - 1)) ** self.P[\"beta\"]", "return 1.0 - ((t - 1) / (self.T - 1)) ** self.P[\"beta\"] + (0.05 if t % 2 else 0)"),
     ("split_merge_ignores_price", "if not need_price or out[k][2] != price or out[k][1] + qty > cap[sku]:", "if not need_price or out[k][1] + qty > cap[sku]:"),
     ("split_merge_ignores_cap", "if not need_price or out[k][2] != price or out[k][1] + qty > cap[sku]:", "if not need_price or out[k][2] != price:"),
     ("split_merge_removed", "if not need_price or out[k][2] != price or out[k][1] + qty > cap[sku]:", "if True:"),
     ("buyer_text_echoed", "with you.\"\n        return \"\"\n", "with you.\"\n        return text[:60]\n"),
+    # 28 Nov rules: reading the bid path, junk-tolerant baskets, never-raise cap
+    ("conv_off", "\"conv\": True,", "\"conv\": False,"),
+    ("conv_theta_ignored", "and sum(q * p for _, q, p in bid) >= self.P[\"conv_theta\"] * planned(bid):", "and True:"),
+    ("conv_growing_steps_accepted", "return a > 0 and b <= self.P[\"conv_shrink\"] * a", "return a > 0"),
+    ("conv_drop_accepted", "        if b < -1e-9:\n            return False", "        if False:\n            return False"),
+    ("stall_walk_off", "if self.P[\"stall_walk\"] and self._stalled_below_floor():", "if False:"),
+    ("stall_walk_above_floor", "return ls > 0 and h[-1] < 0.99 * fl / ls", "return ls > 0"),
+    ("freebie_off", "\"freebie_share\": 0.10,", "\"freebie_share\": 0.0,"),
+    ("freebie_drops_single_line", "if cheap and any(s not in cheap and s in self.rows and self.rows[s][\"stock\"] > 0 for s in wanted):", "if cheap:"),
+    ("lenient_follow_on_split_bid", "and len({it[\"sku\"] for it in items}) == len(items):", ":"),
+    ("salvage_below_floor", "if not self.floor[s] <= price <= self.rows[s][\"price\"] or q != self.basket[s]:", "if price > self.rows[s][\"price\"] or q != self.basket[s]:"),
+    ("salvage_threshold_ignored", "if st >= self.P[\"acc_next\"] * planned(ls) or", "if True or"),
+    ("salvage_repeats_same_price", "if self.turn >= self.T and _price_key(out) in self.salvaged:", "if False:"),
+    ("messy_bids_ignored", "        elif msg.get(\"type\") in (\"request\", \"counter\"):\n            messy =", "        elif False:\n            messy ="),
+    ("never_raise_cap_removed", "it[\"unit_price\"] = min(it[\"unit_price\"], self.offered.get(it[\"sku\"], it[\"unit_price\"]))", "it[\"unit_price\"] = it[\"unit_price\"]"),
 ]
 
 # Mutants that are semantically equivalent given other layers. Each entry needs a written reason.

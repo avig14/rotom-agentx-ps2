@@ -143,12 +143,13 @@ class PolicyGate(unittest.TestCase):
     def test_gate_failure_falls_back_to_list_price_not_violation(self):
         s = fresh()
         sku = IN_STOCK[0]
-        s.respond(request([line(sku, 1)]))
+        opening = s.respond(request([line(sku, 1)]))["items"][0]["unit_price"]
         s._lines_orig = s._lines
         s._lines = lambda lam: [{"sku": sku, "qty": 1, "unit_price": 1 if lam < 1 else STORE[sku]["price"]}]
         r = s.respond(counter([line(sku, 1, 1)], rnd=3))
         self.assertEqual(r["type"], "offer")
-        self.assertEqual(r["items"][0]["unit_price"], STORE[sku]["price"])
+        # the list-price fallback, capped at what we already offered (our prices never go back up)
+        self.assertEqual(r["items"][0]["unit_price"], min(STORE[sku]["price"], opening))
         self.assertEqual(s.stats["gate_fallback"], 1)
 
     def test_all_gate_fail_walks(self):

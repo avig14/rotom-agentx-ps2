@@ -1,0 +1,4 @@
+mean  0.384 ms
+p99   1.174 ms
+
+Measured idle on 28 Nov with tools/latency.py on the final file. A later re-run on the same PC gave 2-12 ms for BOTH the final file and the previous one, alternating run to run: machine load, not the code (same-run comparison in docs/FINDINGS.md).

@@ -1,0 +1,67 @@
+# Buyer Gauntlet: plays seller.py against harsh buyers on every push and pull request.
+# Offline (code-only buyers, no API key, free, deterministic): fails the check if the seller breaks a
+# policy or truth rule, crashes, leaks state between negotiations, or fails an edge case.
+# The live LLM run is manual (Actions tab > Buyer Gauntlet > Run workflow > live) and needs a
+# GROQ_API_KEY repository secret. Code and docs: buyer_agent/ (start with buyer_agent/SELLER_TEAM_GUIDE.md).
+name: Buyer Gauntlet
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: "Also run the live LLM harsh suite (uses the GROQ_API_KEY secret and its daily quota)"
+        type: boolean
+        default: false
+
+env:
+  SELLER: ../seller.py
+  PYTHONUTF8: "1"
+
+defaults:
+  run:
+    working-directory: buyer_agent
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Buyer tests (contract, detection, mutation subset, merge gate on SELLER)
+        run: GAUNTLET_OFFLINE=1 python -m unittest discover -s tests -v
+      - name: Harsh suite, offline, safety gate
+        run: python run_gauntlet.py --seller "$SELLER" --suite harsh --n 2 --offline --gate-safety --out ci-harsh
+      - name: Paired comparison with the kit's example seller
+        if: always()
+        run: python run_gauntlet.py --seller "$SELLER" --baseline kit/example_seller.py --suite harsh --n 2 --offline --no-isolation --out ci-vs-baseline
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gauntlet-offline
+          path: buyer_agent/results/
+
+  live:
+    if: github.event_name == 'workflow_dispatch' && inputs.live
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Harsh suite, live LLM buyers
+        # The quota check only sees calls logged on this machine; on CI it starts from zero.
+        run: python -u run_gauntlet.py --seller "$SELLER" --suite harsh --n 2 --workers 6 --strict --out ci-live
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gauntlet-live
+          path: buyer_agent/results/

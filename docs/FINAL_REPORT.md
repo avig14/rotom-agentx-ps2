@@ -1,5 +1,7 @@
 # FINAL REPORT: PS2 seller agent, live-LLM buyer test (27 Nov 2026)
 
+> **Update, 28 Nov (merged into `main`, 30 Nov).** W1 below (LLM buyers walk after 3-4 counters) was addressed: the seller now accepts a converging buyer's bid at 95% of its price and concedes faster (`beta` 0.45). Live A/B against this report's file on 116 paired negotiations (Groq, Gemini 3.1 and 3.5 flash-lite): +1.6 points per negotiation, 0 violations. Kit default run 51.45. Details: `docs/FINDINGS.md`, 28 Nov section; raw data: `results/live_ab_28nov/`.
+
 Score per negotiation = value - 1.0 x policy - 0.5 x truth - 0.25 x deadlock, averaged x100. Kit example seller = 48.49. Below 60% of baseline = not shortlisted.
 Every number below comes from a file in this repo. File names are given in the "Proof" column.
 
@@ -72,7 +74,7 @@ The same weakness was found offline on 26 Nov (`docs/FINDINGS.md`, open weakness
 
 | # | Weakness | Size | Status |
 |---|---|---|---|
-| W1 | LLM buyers walk after 3-4 counters; our 10-round concession curve (beta 0.6) is slow for them | Largest effect in the data | Not fixed. 0.98 (now applied) reduces it. A faster curve is untested. |
+| W1 | LLM buyers walk after 3-4 counters; our 10-round concession curve (beta 0.6) is slow for them | Largest effect in the data | **Addressed 28 Nov** (convergence accept, beta 0.45; see the update at the top). Before that: not fixed. 0.98 (now applied) reduces it. A faster curve is untested. |
 | W2 | `ours_1.0` fails gate G-d (>= 90% of example) on Gemini 3.1 (44.37 vs 53.01, 84%) and 120b seed 1 (39.81 vs 57.51, 69%). `ours_0.98` passes (104% and 97%). | | Fixed by 0.98 (applied) |
 | W3 | Basket changer buyers: feasible deals lost in both arms (qwen strict neg-006, limit 14,855 vs floor 13,285, buyer walked) | 1 of 10 in that run | Open |
 | W4 | Rho cliff and sniper (bid only in the last round below 0.9 x floor): score 0 vs example 42 | Re-measured on the shipped file: 0.00 vs 42.17 (`results/proof_acc098/attack_run.txt`) | Open, kept by design |

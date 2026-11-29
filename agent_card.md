@@ -4,7 +4,7 @@ What this seller can negotiate, what it cannot, and what it will say. Every stat
 
 | Field | Value |
 |---|---|
-| Agent | `Seller` in `seller.py` (one file, 842 lines) |
+| Agent | `Seller` in `seller.py` (one file, 907 lines) |
 | Role | Selling agent for one small store. Negotiates price and bundle with buyer bots over the kit's JSON messages |
 | Type | Rule-based. No LLM, no network, no learning, no randomness. Same messages in, same messages out |
 | Requirements | Python 3.9 or later, standard library only (`math`, `re`, `sys`) |

@@ -3,7 +3,27 @@
 Seller: `seller.py` (rule-based, stdlib only). Score = value - policy - 0.5 truth - 0.25 deadlock, x100.
 All numbers below were measured in this repo. Noise between seeds is about +-1.5 points.
 
-## 28 Nov 2026: reading the buyer (branch `buyer-agent`)
+## 30 Nov 2026: final file
+
+The Round 1 file is the 28 Nov seller with 11 unreachable lines removed (the block after the last `return` in `_text`).
+Nothing else changed. sha256 is in `results/proof_30nov/seller_sha256.txt` (the 28 Nov pin stays in `results/proof_28nov/`).
+
+| Check | Result |
+|---|---|
+| AST comparison with the 28 Nov file | only the 11 dead lines differ |
+| Same replies as the 28 Nov file | identical on 16,800 pool scenarios and 16,000 junk and kit scenarios |
+| Kit seed 0, n=210 | 51.45, 0 policy, 0 truth, 1 deadlock |
+| Fast gate | 26 of 26 PASS |
+| Store fuzz, 3 seeds x 1,350 negotiations | 0 crashes, 0 violations |
+| Python | parses under 3.9; imports on 3.10, 3.11, 3.13, 3.14 |
+
+An "anchor" accept rule (accept a clean bid when the buyer's bids sit the same share below our last two different offers)
+was written and tested in scratch and **not adopted**. It is safe, but it was not shown to be better: net change about 0 on
+1,060 real LLM negotiations (it fired 6 times), 0.00 on the realistic scripted pools, and it loses 0.4 to 2.9 points against
+buyers that accept at a steady share. It gains only against synthetic buyers that never accept. It also changes 5 of the
+12,000 golden-equivalence scenarios, so the golden test would need editing. The seller stays without it.
+
+## 28 Nov 2026: reading the buyer (merged into `main` on 30 Nov)
 
 Tested with the Buyer Gauntlet (`buyer_agent/`) and every tool in this repo. Five changes, all in `seller.py` and mirrored
 in `tools/reference_seller.py`, each with unit tests in `tests/test_buyer_reading.py`.
@@ -40,13 +60,13 @@ seller 96.5% vs 87%, 0.691 vs 0.692), so seller changes can be tested on it at s
 
 ### Proof (final file)
 
-| Check | main (`b402d7ae`) | this branch |
+| Check | 27 Nov file (`b402d7ae`) | 28 Nov file (final behaviour) |
 |---|---|---|
 | Live-like pool (6 personas, seeds 60-67, 3,360 negotiations) | 50.61 | **53.19** |
 | Live Groq buyers, same 36 scenarios (gpt-oss-120b/20b, qwen3.8-27b; Buyer Gauntlet) | | **+1.9** per negotiation (95% CI -0.7 to +6.4); mirror trio +5.8; report card all PASS, value capture 89%, 0 violations |
 | Live Gemini buyers, teammate rig `tools/llm_beta`, 6 personas, 40 scenarios per model played by both versions | | 3.1-flash-lite **+0.59** (13 better / 15 worse / 12 same); 3.5-flash-lite **+2.34** (13 / 11 / 16); pooled 80 pairs **+1.47** (95% CI -4.2 to +7.3); 0 violations. `results/live_ab_28nov/` |
 | All live pairs (116) | | weighted **+1.6** per negotiation; every test set positive, each one inside its noise |
-| Replay check | | the final `seller.py` (sha256 in `results/proof_28nov/seller_sha256.txt`) gives identical replies in all 116 live negotiations played by the earlier 28 Nov build (80 Gemini, 36 Groq), so these live results describe the final file exactly |
+| Replay check | | the 28 Nov `seller.py` (sha256 in `results/proof_28nov/seller_sha256.txt`; the 30 Nov final file only drops 11 unreachable lines and replies identically) gives identical replies in all 116 live negotiations played by the earlier 28 Nov build (80 Gemini, 36 Groq), so these live results describe the final file exactly |
 | Kit seed 0, n=210 | 51.83, 1 deadlock | 51.45, 1 deadlock, 100% of feasible deals closed |
 | Held-out (seeds 60-79 x 420, `gate.py --full`) public / stress / llm-style | 49.09 / 43.83 / 44.14; beats example on 20 / 14 / 20 of 20 seeds | 48.70 / 45.10 / 44.38; beats example on **20 / 20 / 20** of 20 seeds |
 | Full gate (`python tools/gate.py --full`) | 26 of 26 | 27 of 27 PASS on the final file (`results/proof_28nov/gate_full.txt`) |

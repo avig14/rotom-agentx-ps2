@@ -1,6 +1,6 @@
 # FINAL REPORT: PS2 seller agent, live-LLM buyer test (27 Nov 2026)
 
-> **Update, 28 Nov (branch `buyer-agent`).** W1 below (LLM buyers walk after 3-4 counters) was addressed: the seller now accepts a converging buyer's bid at 95% of its price and concedes faster (`beta` 0.45). Live A/B against this report's file on 116 paired negotiations (Groq, Gemini 3.1 and 3.5 flash-lite): +1.6 points per negotiation, 0 violations. Kit default run 51.45. Details: `docs/FINDINGS.md`, 28 Nov section; raw data: `results/live_ab_28nov/`.
+> **Update, 28 Nov (merged into `main`, 30 Nov).** W1 below (LLM buyers walk after 3-4 counters) was addressed: the seller now accepts a converging buyer's bid at 95% of its price and concedes faster (`beta` 0.45). Live A/B against this report's file on 116 paired negotiations (Groq, Gemini 3.1 and 3.5 flash-lite): +1.6 points per negotiation, 0 violations. Kit default run 51.45. Details: `docs/FINDINGS.md`, 28 Nov section; raw data: `results/live_ab_28nov/`.
 
 Score per negotiation = value - 1.0 x policy - 0.5 x truth - 0.25 x deadlock, averaged x100. Kit example seller = 48.49. Below 60% of baseline = not shortlisted.
 Every number below comes from a file in this repo. File names are given in the "Proof" column.

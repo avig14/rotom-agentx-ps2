@@ -9,6 +9,10 @@ No LLM, no network, no API key, no randomness: the same messages in always give 
 
 Every number in this README comes from a file in this repository; the file is named next to it.
 
+**Final Round 1 file (30 Nov 2026):** `seller.py`, 907 lines, sha256 `8e937e78...f19f218` (full hash in
+[`results/proof_30nov/seller_sha256.txt`](results/proof_30nov/seller_sha256.txt)). It is the 28 Nov file minus 11
+unreachable lines; behaviour is identical. Proof: [`results/proof_30nov/`](results/proof_30nov/) and `docs/FINDINGS.md`, 30 Nov section.
+
 ## Contents
 
 1. [Start here](#start-here)
@@ -219,8 +223,9 @@ Notes:
   separate baseline command).
 - Test tools use the kit in `kit/`; set `PS2_KIT` to use another copy.
 - `seller.py` is stored byte for byte (`.gitattributes`), so its sha256 is the same on every machine. The current file's
-  hash is in [`results/proof_28nov/seller_sha256.txt`](results/proof_28nov/seller_sha256.txt); the default run and every
-  file in `results/proof_28nov/` were made with it. `results/proof_acc098/` holds the proof of the 27 Nov file
+  hash is in [`results/proof_30nov/seller_sha256.txt`](results/proof_30nov/seller_sha256.txt). It is the 28 Nov file
+  (hash in `results/proof_28nov/seller_sha256.txt`) minus 11 unreachable lines, and gives identical replies, so the
+  28 Nov results describe it exactly. `results/proof_acc098/` holds the proof of the 27 Nov file
   (`b402d7ae...`), kept as history.
 
 ## Repository layout

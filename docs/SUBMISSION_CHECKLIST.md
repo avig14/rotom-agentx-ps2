@@ -13,7 +13,7 @@ Every line is quoted or derived from the problem statement PDF, the techfest.org
 | 5 | Abstract, max 500 words, covering impact, cost estimate, innovation, build summary | PDF p4 | `ABSTRACT.md`, 481 words, all four sections |
 | 6 | 3-minute demo video | PDF p4 | to record: `docs/DEMO_VIDEO_SCRIPT.md` |
 | 7 | Code repository with its outputs on the default run (`--log`) | PDF p4, kit README | `results/default_run.jsonl`, `results/default_run_stdout.txt` |
-| 8 | The repository link points at the final code: on GitHub the visitor sees the **default branch (main)** first. The improved seller and the buyer agent are on `buyer-agent` until merged | | decide: merge, or link the branch |
+| 8 | The repository link points at the final code: on GitHub the visitor sees the **default branch (main)** first. The final seller and the buyer agent are merged into `main` (tag `round1-final`) | | main, tag `round1-final` |
 | 9 | Repository public (or the judges can open it) | | public (checked 28 Nov) |
 | 10 | Submit before the deadline; late or lost entries are not accepted | Rules 9, PDF p6 | team |
 

@@ -735,17 +735,6 @@ class Seller:
                     "I'm happy to meet you part of the way:")[turn % 3]
             core = "%s %s for %s." % (lead, tot, names) + tail
         return " ".join(p for p in (prefix, self.note if first and self.P["short_note"] else "", core) if p)
-        items = msg.get("items")
-        for it in items if isinstance(items, list) else []:
-            if not isinstance(it, dict):
-                continue
-            sku = self._resolve(it.get("sku"))
-            if sku is None:
-                continue
-            q = _int_qty(it.get("qty"))
-            if sku not in self.max_basket or (q is not None and q > self.max_basket[sku]):
-                return True
-        return False
 
     def _prefix(self, text):
         if not self.P["prefix"] or not isinstance(text, str):

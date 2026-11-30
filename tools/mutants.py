@@ -66,7 +66,7 @@ MUTANTS = [
 
 # Mutants that are semantically equivalent given other layers. Each entry needs a written reason.
 MUTANT_NOTES = {
-    "alias_used_for_accepting": "equivalent mutant: _clean_bid also runs check_items on the RAW bid, which rejects a sloppy SKU, so accept never fires",
+    "alias_used_for_accepting": "SURVIVES (test gap, not an equivalent mutant): the accept path is still safe because _clean_bid runs check_items on the RAW bid, which rejects a sloppy SKU. But the mutant does change which lines the basket follows for loosely spelled SKUs; offers stay legal. Random scenarios never reach that path, so no test fails.",
 }
 
 FAST_SKIP = ("tests.test_equivalence", "tests.test_text", "tests.test_crash", "tests.test_robust")

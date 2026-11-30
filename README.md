@@ -87,7 +87,7 @@ Round 1 scorecard from the problem statement (page 5). What the judges read, and
 | Criterion (points) | Round 1 evidence asked for | Ours |
 |---|---|---|
 | Benchmark performance (25) | automated run on hidden agentic buyers | tuned on real LLM-buyer behaviour (232 live negotiations), then validated live on 116 paired negotiations; 0 violations everywhere; ahead of the example seller on every held-out seed |
-| Technical depth (20) | code repository + 1-page architecture note | [`ARCHITECTURE_1PAGE.md`](ARCHITECTURE_1PAGE.md); eight-layer design; a second, independent implementation ([`tools/reference_seller.py`](tools/reference_seller.py)) gives identical replies on 12,000 random negotiations; 330 unit tests; 42-bug mutation test |
+| Technical depth (20) | code repository + 1-page architecture note | [`ARCHITECTURE_1PAGE.md`](ARCHITECTURE_1PAGE.md); eight-layer design; a second, independent implementation ([`tools/reference_seller.py`](tools/reference_seller.py)) agrees on 11,172 of 12,000 random negotiations and differs on 828 in one listed, intentional way, 0 unexplained; 330 unit tests; 42-bug mutation test |
 | Robustness (15) | results on the manipulator bot | [Robustness](#robustness-manipulator-bot): 38.6 vs 35.5, 1 deadlock vs 15, 0 violations; plus 54 attacks, 28 attack bots, fuzzing and live manipulator LLMs |
 | Innovation (15) | abstract | reading the buyer's bid path, learned from real LLM buyers; text-proof structured reading; our own calibrated agentic buyers with a live A/B for every rule set ([`ABSTRACT.md`](ABSTRACT.md)) |
 | Feasibility, cost and scale (15) | abstract: impact, cost estimate | 0 tokens, under 0.5 ms per turn on average: a million negotiations in under an hour of one CPU core ([`ABSTRACT.md`](ABSTRACT.md)) |
@@ -174,8 +174,8 @@ removed; saying it once in the first offer won 2 of 11 deals that were lost with
 | Test | Result | Source |
 |---|---|---|
 | Unit tests | 330 across 16 modules, all pass | `python -m unittest discover -s tests -t . -p "test_*.py"` |
-| Independent re-implementation | identical replies on 12,000 random negotiations | `tests/test_equivalence.py` |
-| Mutation test: break `seller.py` on purpose, one bug at a time | 42 bugs (14 in the 28 Nov rules): 41 caught by the tests, 1 changes no behaviour (documented) | `results/proof_28nov/mutants_fast.txt` |
+| Independent re-implementation | 11,172 of 12,000 random negotiations matched exactly; the other 828 differ in one listed, intentional way (ask again instead of walking away); 0 unexplained | `tests/test_equivalence.py` |
+| Mutation test: break `seller.py` on purpose, one bug at a time | 42 bugs (14 in the 28 Nov rules): 41 caught by the tests, 1 survived: a test gap for loosely spelled SKUs; its offers stay legal (documented) | `results/proof_28nov/mutants_fast.txt` |
 | Stateful fuzzing, kit-safe moves | 20,000 negotiations, 0 failures | `results/proof_28nov/fuzz_seed1.txt` |
 | Fuzzing with junk inputs | 20,000 negotiations, 0 failures | `results/proof_28nov/fuzz_junk_seed2.txt` |
 | Fuzzing with 1, 2, 3, 10 and 25 rounds | 3,000 negotiations, 0 failures | `results/proof_28nov/fuzz_maxrounds_seed3.txt` |

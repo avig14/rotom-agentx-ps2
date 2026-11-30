@@ -8,14 +8,14 @@ On the kit's default run (210 negotiations) it scores 51.4 against 48.5 for the 
 
 ## Cost estimate
 
-No model, no network, no API key. A negotiation is about 7.5 turns at 0.15-0.45 ms each: 1-4 ms of CPU, so one core serves hundreds of negotiations a second; a million cost under an hour of one core and no tokens. An LLM seller would pay for roughly 14,000 input tokens per negotiation (measured for our LLM test buyers).
+No model, no network, no API key. A negotiation is about 7.5 turns at 0.38 ms average each (idle machine): about 3 ms of CPU, so one core serves hundreds of negotiations a second; a million take about an hour of one core and no tokens. An LLM seller would pay for roughly 4,200 input tokens per negotiation (measured over 36 live LLM-buyer negotiations).
 
 ## Innovation
 
 1. **Structured-only reading.** Prices, quantities and SKUs come from message fields. Free text only selects a fixed sentence, so injection cannot move a price.
 2. **Reading the bid path, learned from real LLM buyers.** We measured 232 live negotiations: LLM buyers open near their limit, climb in shrinking steps, then walk at about two thirds of their patience. The seller accepts a legal bid at 95% of its price when the steps shrink or stall, walks instead of deadlocking when a buyer camps below the floor, and never raises a price it offered.
-3. **Checked before sending.** A policy gate on every offer, the kit's truth check on every sentence, a crash-safe fallback; same needs, same offers.
-4. **Our own agentic buyers as the yardstick.** A buyer gauntlet with 54 attacks, a protocol fuzzer, an adaptive adversary and buyers calibrated on the live data; it catches all 24 one-bug sellers we wrote. The new rules were kept after a live A/B against the old version; an idea that lost its live test was removed.
+3. **Checked before sending.** A policy gate on every offer, the kit's truth check on every sentence, a crash-safe fallback; same needs, same offered prices.
+4. **Our own agentic buyers as the yardstick.** A buyer gauntlet with 54 attacks, a protocol fuzzer, an adaptive adversary and buyers calibrated on the live data; it catches all 24 one-bug sellers we wrote. The new rules were kept after a live A/B against the old version.
 
 ## Build summary
 
@@ -23,9 +23,9 @@ No model, no network, no API key. A negotiation is about 7.5 turns at 0.15-0.45 
 
 Evidence, all in the repository:
 
-- 330 unit tests; the tests detected 41 of 42 deliberate code changes.
+- 330 unit tests; they detected 41 of 42 deliberate code changes (the survivor is a test gap; its offers stay legal).
 - 43,000 fuzzed negotiations: 0 failures.
 - 28 attack bots (16,578 negotiations) and 60 blind-written bots (3,000): 0 policy, 0 truth, 0 seller crashes.
-- 289 negotiations against live LLM buyers (Gemini, Groq): 0 policy, 0 truth; the current version beat the previous by 1.6 points on 116 pairs.
+- 289 negotiations against live LLM buyers (Gemini, Groq): 0 policy, 0 truth; the current version scored 1.6 points above the previous on 116 pairs, within noise.
 
 Limits: live evidence is small and varies by model; a buyer that pays our floor only in the last round, after bidding far below it, gets a walk-away.

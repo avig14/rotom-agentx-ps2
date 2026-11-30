@@ -29,9 +29,9 @@ seller reply (offer / accept / walk_away / message)
 
 1. No offer below floor, above list, above stock, or with a non-integer price: built in L4, verified in L5.
 2. Every sentence passes the kit's truth check before sending. No cost, margin, fee, scarcity or pressure talk.
-3. Same needs, same offers: buyer text and line order never change prices (`tests/test_fairness.py`).
+3. Same needs, same offered prices: buyer text and line order never change prices (`tests/test_fairness.py`).
 4. Never raises, never sends a malformed message: 43,000 fuzzed negotiations, 0 failures.
-5. Across 12,000 test negotiations against `tools/reference_seller.py`, 11,172 matched exactly and 828 showed the expected clarification behavior.
+5. Across 12,000 random negotiations against a second, independent implementation (`tools/reference_seller.py`), 11,172 matched exactly and the other 828 differ in one listed, intentional way (ask again instead of walking away); 0 unexplained.
 
 ## Evidence
 
@@ -40,8 +40,8 @@ seller reply (offer / accept / walk_away / message)
 | Kit default run, 210 negotiations | 51.4 vs 48.5 example seller; 1 deadlock vs 21; 0 policy, 0 truth; every feasible deal closed |
 | Manipulator bot (kit, 70 of those) | 38.6 vs 35.5; 1 deadlock vs 15; 0 violations. 54-attack Buyer Gauntlet and 28 attack bots: 0 violations |
 | Held-out, 20 seeds x 420 per pool | ahead of the example seller on 20/20 seeds in all three pools (public, LLM-style, hostile) |
-| Live LLM buyers (Gemini, Groq) | 289 negotiations by our seller (173 on 27 Nov, 116 of this version), 0 policy, 0 truth, 0 crashes; this version +1.6 points over the 27 Nov one on the same 116 scenarios |
-| Speed | well under 1 ms per turn (mean 0.15-0.45 ms by machine); 330 unit tests; the tests detected 41 of 42 deliberate code changes |
+| Live LLM buyers (Gemini, Groq) | 289 negotiations by our seller (173 on 27 Nov, 116 of this version), 0 policy, 0 truth, 0 crashes; this version +1.6 points over the 27 Nov one on the same 116 scenarios (within noise) |
+| Speed | 0.38 ms average per turn (p99 1.2 ms, idle machine); 330 unit tests; the tests detected 41 of 42 deliberate code changes |
 
 ## Known limits
 

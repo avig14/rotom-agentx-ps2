@@ -45,6 +45,22 @@ unreachable lines; behaviour is identical. Proof: [`results/proof_30nov/`](resul
 
 The 3-minute demo video is in the submission's Google Drive folder.
 
+### Live demo page (also used in the video and for the finals)
+
+```
+python demo/server.py
+```
+
+Then open http://localhost:8765. Standard library only; it changes nothing in the seller. Every reply on the page comes
+from `seller.py` (and, for comparison, the kit's `example_seller.py`), checked by the kit's own `check_items` and
+`check_text` and scored by the kit's `score_one`:
+
+- **Same buyer, two sellers**: one kit negotiation (any buyer bot, any seed) played by both sellers side by side.
+- **Try to talk it down**: you are the buyer; type any price and message, and see the seller's real reply and where its
+  price sits between the legal floor and list.
+- **Run the official benchmark**: the kit's default run (210 negotiations, seed 0) for both sellers, live: 51.4 vs 48.5,
+  1 deadlock vs 21.
+
 ## Check it yourself in one minute
 
 ```
@@ -238,6 +254,7 @@ Notes:
 | `tests/` | 330 unit tests in 16 modules (`unittest` only) |
 | `tools/` | Gate, benchmark, fuzzer, attack and blind red-team buyers, mutation test, compliance check, reference seller, live-LLM rig (`tools/llm_beta/`) |
 | `buyer_agent/` | Buyer Gauntlet: our agentic buyer bots and report card |
+| `demo/` | Live demo page (`python demo/server.py`): both sellers side by side, you as the buyer, the kit benchmark live |
 | `results/` | Default run (`default_run*`), proof of the current file (`proof_28nov/`), live A/B runs (`live_ab_28nov/`), live LLM runs of 27 Nov (`llm_beta*/`), proof of the 27 Nov file (`proof_acc098/`) |
 | `docs/FINDINGS.md` | Every experiment, defect, decision and open weakness, with numbers |
 | `docs/FINAL_REPORT.md`, `docs/EXPLAINED.md` | 27 Nov live-buyer report and plain-language walk-through (each with a 28 Nov update at the top) |

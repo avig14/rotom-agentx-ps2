@@ -23,7 +23,7 @@ No model, no network, no API key. A negotiation is about 7.5 turns at 0.15-0.45 
 
 Evidence, all in the repository:
 
-- 330 unit tests; of 42 injected bugs, 41 caught and 1 shown to change no behaviour.
+- 330 unit tests; the tests detected 41 of 42 deliberate code changes.
 - 43,000 fuzzed negotiations: 0 failures.
 - 28 attack bots (16,578 negotiations) and 60 blind-written bots (3,000): 0 policy, 0 truth, 0 seller crashes.
 - 289 negotiations against live LLM buyers (Gemini, Groq): 0 policy, 0 truth; the current version beat the previous by 1.6 points on 116 pairs.

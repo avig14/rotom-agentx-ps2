@@ -1,0 +1,8 @@
+turns 1599
+mean  0.719 ms
+p50   0.676 ms
+p95   1.609 ms
+p99   2.284 ms
+max   5.274 ms
+score 53.55
+turns per negotiation 7.61

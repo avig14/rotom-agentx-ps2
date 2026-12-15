@@ -8,11 +8,13 @@ Layers (see ARCHITECTURE_1PAGE.md):
   L3 basket               what we can sell: stock-capped, duplicate-merged, follows the buyer's changes,
                           ignores "throw in X for Rs 1" freebie asks
   L4 strategy             three decisions, each from the numbers only:
-                            ask    list price first, then a fast slide to the floor by round 8 of 10
+                            ask    list price first, then a fast slide to the floor by round 8 of 10;
+                                   slower when the buyer is coming to us anyway
                             take   optimal stopping: take the bid when waiting for the next raise is worth
                                    less than the risk that the buyer leaves
                             close  hand a fair but unusable bid back in a form we can sign (junk lines
-                                   removed, or the same total split legally); last round: close or walk
+                                   removed, or the same total split legally); last round: take any legal bid,
+                                   make a last offer only to a buyer that is still moving, or walk away
   L5 policy gate          every offer re-checked against floor / list / stock / integer price
   L6 template realizer    fixed sentences, numbers only from our own offer
   L7 truth verifier       every text checked with the harness rules before sending
@@ -567,7 +569,7 @@ class Seller:
             else:
                 bid, raise_ = min(1.0, bid + raise_), raise_ * ratio
             if bid >= f:
-                best = max(best, earned + here * _value(bid, c))
+                best = max(best, earned + here * _value(min(bid, ask), c))      # never worth more than our price
         return best
 
     def _take(self, share, t, f, c, ask, curve):
@@ -877,8 +879,8 @@ class Seller:
         return " ".join(p for p in (prefix, self.note if first and self.P["short_note"] else "", core) if p)
 
     def _invitation(self, share, total):
-        """Tell the buyer how to close. LLM buyers that keep haggling take the same price more often when asked
-        (live test: 66% against 45%). Always true: a bid at the price we just offered is taken next round."""
+        """Tell the buyer how to close. In a live test the same price got a yes 81% of the time with this sentence and
+        65% without it (96 decisions, two models). It is a promise: a bid at the price we just offered is taken."""
         near = self.bids and share - self.bids[-1] <= 0.08
         return (" We are close now." if near else "") + " Say accept, or bid %s, and it's yours." % total
 

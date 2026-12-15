@@ -2,6 +2,7 @@
 different way (tools/reference_seller.py). Both get the same scripted buyer messages; every action, price and text must be
 identical. Half of the negotiations are random messages, half are hagglers that climb on a path like real buyers do."""
 import json
+import os
 import random
 import unittest
 
@@ -22,7 +23,7 @@ def run(seller, msgs):
 
 
 class GoldenEquivalence(unittest.TestCase):
-    N = 12000
+    N = int(os.environ.get("EQUIV_N", 12000))          # tools/mutants.py runs a shorter version
 
     def test_identical_on_kit_safe_inputs(self):
         ref, new = Ref(STORE, POLICY), S.Seller(STORE, POLICY, {"strict": True})
@@ -42,9 +43,9 @@ class GoldenEquivalence(unittest.TestCase):
                 kind = "split" if "only split it" in r["text"] else "best" if "my best price" in r["text"] else r["type"]
                 seen[kind] = seen.get(kind, 0) + 1
         self.assertEqual(diffs[:3], [])
-        self.assertGreaterEqual(compared, 11000)
+        self.assertGreaterEqual(compared, 0.9 * self.N)
         for kind in ("offer", "accept", "walk_away", "message", "split", "best"):     # every kind of reply was compared
-            self.assertGreater(seen.get(kind, 0), 100, (kind, seen))
+            self.assertGreater(seen.get(kind, 0), self.N // 200, (kind, seen))
 
     def test_one_seller_object_reused_across_negotiations(self):
         """The kit reuses a Seller via start(): results must not depend on what ran before."""

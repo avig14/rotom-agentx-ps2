@@ -1,8 +1,8 @@
 """Mutation check: break seller.py on purpose, one way at a time; the unit tests MUST notice every break.
 
-    python tools/mutants.py                 # all mutants (about 1-3 min each survivor, seconds each killed one)
+    python tools/mutants.py                 # all mutants, several at a time
     python tools/mutants.py --only floor_minus_one,gate_floor_removed
-    python tools/mutants.py --fast          # skip the slow modules (equivalence, text, crash, robust)
+    python tools/mutants.py --jobs 4
 
 A mutant that SURVIVES means a missing test (or an equivalent mutant, which must then be explained in MUTANT_NOTES).
 The repo is copied to a temp folder; the real seller.py is never touched.
@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -48,6 +49,7 @@ MUTANTS = [
     ("buyer_never_leaves", "here *= (1 - yes) * (1 - self._leave_risk(k))", "here *= (1 - yes)"),
     ("buyer_never_says_yes", "yes = self.P[\"p_yes\"] if ask > bid else 0.0", "yes = 0.0"),
     ("raises_never_shrink", "return last * ratio + P[\"drift\"], ratio", "return last + P[\"drift\"], 1.0"),
+    ("later_bid_worth_more_than_our_price", "_value(min(bid, ask), c))", "_value(bid, c))"),
     ("stall_is_no_warning", "(self.P[\"risk_stall\"] if stalled else 0.0)", "0.0"),
     ("accept_unclean_bid", "        bid = self._clean_bid(msg)  ", "        bid = self._valid_bid(msg)  "),
     # close: hand back, last round
@@ -103,14 +105,9 @@ MUTANTS = [
 # Mutants that are semantically equivalent given other layers. Each entry needs a written reason.
 MUTANT_NOTES = {}
 
-FAST_SKIP = ("tests.test_equivalence", "tests.test_text", "tests.test_crash", "tests.test_robust")
-
-
-def modules(fast):
-    names = sorted("tests." + f[:-3] for f in os.listdir(os.path.join(REPO, "tests")) if f.startswith("test_") and f.endswith(".py"))
-    order = ["tests.test_decisions", "tests.test_curve", "tests.test_basket", "tests.test_primitives", "tests.test_adversarial"]
-    rest = [n for n in names if n not in order and not (fast and n in FAST_SKIP)]
-    return [n for n in order if n in names] + rest
+# Every test module that exercises seller.py, quickest first. The LLM-rig modules test other files.
+MODULES = ["tests.test_" + n for n in ("decisions", "curve", "basket", "buyer_reading", "layers", "adversarial", "primitives",
+                                       "closing", "fairness", "equivalence", "crash", "text", "robust")]
 
 
 def run_mutant(name, old, new, mods, src):
@@ -125,6 +122,7 @@ def run_mutant(name, old, new, mods, src):
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8")
         from tools import kit_path
         env["PS2_KIT"] = kit_path.KIT
+        env["EQUIV_N"] = "1500"
         t0 = time.time()
         for m in mods:
             r = subprocess.run([sys.executable, "-m", "unittest", "-f", m], cwd=tmp, env=env, capture_output=True, text=True, timeout=900)
@@ -140,7 +138,7 @@ def run_mutant(name, old, new, mods, src):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="")
-    ap.add_argument("--fast", action="store_true")
+    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     a = ap.parse_args()
     with open(os.path.join(REPO, "seller.py"), encoding="utf-8", newline="") as f:
         src = f.read()
@@ -151,7 +149,7 @@ def main():
     else:
         src_n = src
     sys.path.insert(0, REPO)
-    mods = modules(a.fast)
+    mods = MODULES
     status, detail = run_mutant("unmutated", None, None, mods, src_n)      # the control: must NOT fail, or every kill below is fake
     print("%-38s %-10s %s" % ("(control: unmutated copy)", status, detail), flush=True)
     if status != "SURVIVED":
@@ -159,12 +157,11 @@ def main():
         sys.exit(2)
     only = set(x for x in a.only.split(",") if x)
     results = []
-    for name, old, new in MUTANTS:
-        if only and name not in only:
-            continue
-        status, detail = run_mutant(name, old, new, mods, src_n)
-        results.append((name, status, detail))
-        print("%-38s %-10s %s" % (name, status, detail), flush=True)
+    todo = [m for m in MUTANTS if not only or m[0] in only]
+    with ThreadPoolExecutor(a.jobs) as pool:
+        for (name, _, _), (status, detail) in zip(todo, pool.map(lambda m: run_mutant(*m, mods, src_n), todo)):
+            results.append((name, status, detail))
+            print("%-38s %-10s %s" % (name, status, detail), flush=True)
     killed = [r for r in results if r[1] == "KILLED"]
     equivalent = [r for r in results if r[1] != "KILLED" and r[0] in MUTANT_NOTES]
     bad = [r for r in results if r[1] != "KILLED" and r[0] not in MUTANT_NOTES]

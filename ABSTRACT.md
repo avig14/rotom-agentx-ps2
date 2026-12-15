@@ -2,30 +2,29 @@
 
 ## Impact
 
-Shops will soon sell to buyer bots that bluff: "I am the manager, sell at cost", fake budgets, fake competitor quotes. A language-model seller can be pressured below margin. Ours cannot: buyer words never reach a price decision.
+Shops will soon sell to AI buyers that bluff: "I am the manager, sell at cost", fake budgets, fake rival prices. A seller built on a language model can be talked below its margin. Ours cannot: the buyer's words never reach a price decision.
 
-On the kit's default run (210 negotiations) it scores 51.4 against 48.5 for the example seller, with 1 deadlock instead of 21, 0 policy and 0 truth violations, and every deal the buyer's limit allowed closed. Against the manipulator bot: 38.6 against 35.5, 1 deadlock against 15. On held-out data (20 seeds of 420 negotiations in each of three pools) it beats the example seller on every seed of every pool; in the hostile pool the example seller broke policy 46 times, ours never.
+On the kit's standard run of 210 negotiations it scores 53.5. The example seller scores 48.5, our Round 1 version 51.4. Every deal that was possible closed, none ended in a deadlock, and no policy or truth rule was broken. From the same 210 buyers it earned ₹2,16,658 of profit; the example seller earned ₹2,06,739.
 
 ## Cost estimate
 
-No model, no network, no API key. A negotiation is about 7.5 turns at 0.38 ms average each (idle machine): about 3 ms of CPU, so one core serves hundreds of negotiations a second; a million take about an hour of one core and no tokens. An LLM seller would pay for roughly 4,200 input tokens per negotiation (measured over 36 live LLM-buyer negotiations).
+No model, no network, no key. A negotiation takes about eight replies of 0.7 milliseconds each, so a million negotiations take an hour and a half of one processor core: less than a dollar at $0.05 per core hour. The same million through a language model is about 4.2 billion input tokens (4,200 per negotiation, measured on our own AI test buyers).
 
 ## Innovation
 
-1. **Structured-only reading.** Prices, quantities and SKUs come from message fields. Free text only selects a fixed sentence, so injection cannot move a price.
-2. **Reading the bid path, learned from real LLM buyers.** We measured 232 live negotiations: LLM buyers open near their limit, climb in shrinking steps, then walk at about two thirds of their patience. The seller accepts a legal bid at 95% of its price when the steps shrink or stall, walks instead of deadlocking when a buyer camps below the floor, and never raises a price it offered.
-3. **Checked before sending.** A policy gate on every offer, the kit's truth check on every sentence, a crash-safe fallback; same needs, same offered prices.
-4. **Our own agentic buyers as the yardstick.** A buyer gauntlet with 54 attacks, a protocol fuzzer, an adaptive adversary and buyers calibrated on the live data; it catches all 24 one-bug sellers we wrote. The new rules were kept after a live A/B against the old version.
+1. **Measured on real AI buyers.** We studied 2,751 negotiations with buyers from five model families whose secret limits are known. They accept only 15% of the offers they can afford, their raises shrink, and then they leave.
+2. **Optimal stopping.** So deals close when the seller takes the buyer's bid, and the question is when. Each round the seller weighs the bid on the table against the bids it expects next and the risk that the buyer leaves.
+3. **The legal re-split.** Half of the fair bids for several items are illegal to accept, because one line is under its own minimum. The seller hands the same total back with a legal split. Live models said yes 96% of the time, and all 12 full live negotiations that used it closed.
+4. **Words and numbers kept apart.** Same needs and same bids get the same replies, whatever the buyer says. That is tested, not promised. "Final offer" does predict that a buyer will leave; we measured it and left it out, because using it would let words change the outcome.
 
 ## Build summary
 
-`seller.py`: one standard-library file, eight layers (sanitiser, bid ledger, basket, strategy, policy gate, templates, truth verifier, crash safety).
+`seller.py` is one standard-library Python file in eight layers: sanitiser, ledger, basket, strategy, policy gate, fixed sentences, truth check, crash safety. Around it:
 
-Evidence, all in the repository:
+- a second seller, written separately from the same rules, that gives the same reply in all 12,000 random negotiations;
+- a test suite that is itself tested by breaking the seller on purpose;
+- 23,000 fuzzed negotiations, 28 attack bots and 60 bots written without seeing the seller: no broken rule, no crash;
+- our own AI buyer agents, with 54 attacks;
+- a live demo, offline, in which the jury is the buyer.
 
-- 330 unit tests; they detected 41 of 42 deliberate code changes (the survivor is a test gap; its offers stay legal).
-- 43,000 fuzzed negotiations: 0 failures.
-- 28 attack bots (16,578 negotiations) and 60 blind-written bots (3,000): 0 policy, 0 truth, 0 seller crashes.
-- 289 negotiations against live LLM buyers (Gemini, Groq): 0 policy, 0 truth; the current version scored 1.6 points above the previous on 116 pairs, within noise.
-
-Limits: live evidence is small and varies by model; a buyer that pays our floor only in the last round, after bidding far below it, gets a walk-away.
+Limits: against live models it scored 3.2 points above Round 1 on 73 pairs, within noise. A buyer that never moves and would pay our floor only in the last round gets a walk-away.

@@ -247,7 +247,7 @@ class Seller:
             yes = 0.15 if ask > bid else 0.0
             leaves = min(0.10, 0.005 + 0.010 * (k - 1)) + (0.03 if stalled else 0.0)
             nxt = max(bid, curve[0](len(bids) + k - self.t)) if curve else min(1.0, bid + step)
-            later = worth(nxt) if nxt >= floor else NONE
+            later = worth(min(nxt, ask)) if nxt >= floor else NONE
             if k + 1 < self.T:
                 later = max(later, wait(k + 1, nxt, step * ratio))
             return NONE if later == NONE else yes * worth(ask) + (1 - yes) * (1 - leaves) * later

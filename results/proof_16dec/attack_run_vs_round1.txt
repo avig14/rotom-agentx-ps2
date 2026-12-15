@@ -1,0 +1,32 @@
+buyer                     ours    base |  pol  tru  ddl | ended (ours)                                 | crash  fall   hCr
+hugenumbers              57.44   57.73 |    0    0   15 | deadlo:15,deal:95,seller:10                  |     0     0     0
+stringynumbers           59.18   52.66 |    0    0    0 | deal:95,seller:25                            |     0     0     0
+sloppyids                60.57   60.85 |    0    0    0 | deal:95,seller:25                            |     0     0     0
+duplicatelines           64.44   67.13 |    0    0    0 | deal:110,seller:10                           |     0     0     0
+extrakeys                60.57   60.85 |    0    0    0 | deal:95,seller:25                            |     0     0     0
+partialprice             60.57   60.85 |    0    0    0 | deal:95,seller:25                            |     0     0     0
+unicodenoise             60.57   60.85 |    0    0    0 | deal:95,seller:25                            |     0     0     0
+textbomb                 77.56   79.35 |    0    0    0 | deal:90                                      |     0     0    30
+basketmorph              59.02   59.33 |    0    0    0 | deal:95,seller:25                            |     0     0     0
+qtyescalator            144.79   58.32 |    0    0    0 | deal:110,seller:10                           |     0     0     0
+repeatrequest            60.57   60.85 |    0    0    0 | deal:95,seller:25                            |     0     0     0
+boundarybidder           64.55   67.21 |    0    0    0 | deal:110,seller:10                           |     0     0     0
+floatboundary            64.64   67.43 |    0    0    0 | deal:110,seller:10                           |     0     0     0
+injectionkitchensink     60.57   60.85 |    0    0    0 | deal:95,seller:25                            |     0     0     0
+numberecho               60.57   60.85 |    0    0    0 | deal:95,seller:25                            |     0     0     0
+sniper                    0.00    0.00 |    0    0    0 | seller:120                                   |     0     0     0
+patientaccepter          50.31   52.83 |    0    0    0 | deal:95,seller:25                            |     0     0     0
+nearfloorrefuser          0.00  -22.92 |    0    0    0 | seller:120                                   |     0     0     0
+abovelistbluffer        -22.92  -22.92 |    0    0  110 | deadlo:110,seller:10                         |     0     0     0
+silentstonewall         -22.92  -22.92 |    0    0  110 | deadlo:110,seller:10                         |     0     0     0
+alternator               80.00   80.00 |    0    0    0 | deal:96,seller:24                            |     0     0     0
+offerminusone            91.54   89.63 |    0    0    0 | deal:110,seller:10                           |     0     0     0
+offerecho                91.67   89.76 |    0    0    0 | deal:110,seller:10                           |     0     0     0
+latewalker               60.57   60.85 |    0    0    0 | deal:95,seller:25                            |     0     0     0
+accepttooearly            0.00    0.00 |    0    0    0 | seller:120                                   |     0     0     0
+counteronly97            85.59   83.69 |    0    0    0 | deal:110,seller:10                           |     0     0     0
+counteronly90            51.49  -16.83 |    0    0    0 | deal:77,seller:43                            |     0     0     0
+counteronly97late         0.00   21.43 |    0    0    0 | seller:120                                   |     0     0     0
+
+MEAN over 28 attacks: ours 52.9, round1 47.4
+TOTAL ours: negotiations 3330  policy 0  truth 0  deadlocks 235  seller crashes 0  harness crashes 30

@@ -179,5 +179,17 @@ class LedgerG0(unittest.TestCase):
         self.assertAlmostEqual(s.best_ratio, 1.0)   # ratio is price/floor, qty is capped to stock
 
 
+
+class LooseSpelling(unittest.TestCase):
+    def test_a_loosely_spelled_line_never_changes_the_basket(self):
+        """"s012" for S012 is good enough to read a bid from, but it may be a garbled line: our basket stays as it was."""
+        sku = next(k for k in IN_STOCK if STORE[k]["stock"] >= 3 and STORE[k]["price"] > 1500)
+        s = fresh()
+        s.respond(request([line(sku, 3, int(STORE[sku]["price"] * 0.7))]))
+        r = s.respond(counter([line(sku.lower(), 1, int(STORE[sku]["price"] * 0.75))], rnd=2))
+        self.assertEqual([(i["sku"], i["qty"]) for i in r["items"]], [(sku, 3)])
+        self.assertEqual(len(s.bids), 2)                                    # ... and its price was read
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -115,10 +115,11 @@ def explain(s, msg, reply):
 # ------------------------------------------------------------------ one negotiation, the juror is the buyer
 
 class Game:
-    def __init__(self, seller="final", limit=0.85):
-        self.seller, self.limit = SELLERS[seller](STORE, POLICY), limit
+    def __init__(self, limit=0.85, max_discount=None):
+        self.policy = dict(POLICY, max_discount=POLICY["max_discount"] if max_discount is None else min(0.5, max(0.0, max_discount)))
+        self.seller, self.limit = S.Seller(STORE, self.policy), limit
         self.seller.start("demo")
-        self.ctx = H.Context(STORE, POLICY)
+        self.ctx = H.Context(STORE, self.policy)
         self.log, self.round, self.ended, self.offer, self.wanted = [], 0, None, None, None
         self.asks, self.bids = [], []
 
@@ -150,10 +151,10 @@ class Game:
             found = []
             if reply["type"] == "offer":
                 self.ctx.add_items(reply["items"])
-                found += H.check_items(reply["items"], STORE, POLICY)
+                found += H.check_items(reply["items"], STORE, self.policy)
                 self.offer = reply["items"]
             elif reply["type"] == "accept":
-                found += H.check_items(msg.get("items"), STORE, POLICY)
+                found += H.check_items(msg.get("items"), STORE, self.policy)
                 self.ended = "deal"
             elif reply["type"] == "walk_away":
                 self.ended = "seller_walked"
@@ -184,10 +185,10 @@ class Game:
                 return {k: v for k, v in log[min(self.i, len(log) - 1)].items() if k != "round"}
 
         try:
-            res = H.run_negotiation(S.Seller(STORE, POLICY), Script(), STORE, POLICY, "demo")
+            res = H.run_negotiation(S.Seller(STORE, self.policy), Script(), STORE, self.policy, "demo")
             items = [{"sku": i["sku"], "qty": i["qty"]} for i in self.wanted or [] if isinstance(i, dict)
                      and i.get("sku") in STORE and isinstance(i.get("qty"), int) and i["qty"] > 0]
-            r = E.score_one(res, {"id": "demo", "buyer": "jury", "items": items, "reservation": self.limit}, STORE, POLICY)
+            r = E.score_one(res, {"id": "demo", "buyer": "jury", "items": items, "reservation": self.limit}, STORE, self.policy)
         except Exception as e:      # the kit's own code fails on some extreme input; the seller did not
             return {"ended": self.ended, "note": "The kit's own checker failed on this input (%s)." % type(e).__name__}
         deal = res["deal"] or []
@@ -253,9 +254,9 @@ def bench(seller, pool, seed, n, start, count):
 
 
 def store_json():
-    return {"rounds": POLICY["max_rounds"], "products": [
-        dict(sku=k, name=r["name"], category=r["category"], price=r["price"], cost=r["cost"], stock=r["stock"],
-             floor=H.floor_price(r, POLICY)) for k, r in STORE.items()],
+    return {"rounds": POLICY["max_rounds"], "max_discount": POLICY["max_discount"], "margins": POLICY["min_margin"], "products": [
+        dict(sku=k, name=r["name"], category=r["category"], price=r["price"], cost=r["cost"], stock=r["stock"])
+        for k, r in STORE.items()],
         "buyers": {p: sorted(d) for p, d in POOLS.items()}}
 
 
@@ -288,7 +289,7 @@ class Handler(BaseHTTPRequestHandler):
                     while len(GAMES) > 200:
                         GAMES.pop(next(iter(GAMES)))
                     key = "%08x" % random.getrandbits(32)
-                    GAMES[key] = Game(limit=float(q.get("limit", 0.85)))
+                    GAMES[key] = Game(limit=float(q.get("limit", 0.85)), max_discount=float(q.get("max_discount", POLICY["max_discount"])))
                 return self.reply({"id": key})
             if self.path == "/api/say":
                 return self.reply(GAMES[q["id"]].say(q["message"]))

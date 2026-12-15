@@ -53,10 +53,15 @@ def load_example_seller():
 
 
 def make_arms(names):
+    """Seller versions to play. ours_1.0 and ours_0.98 are the two arms of the November runs (the parameter lives in the
+    Round 1 file); "round1" is that file as submitted, "now" is seller.py."""
+    from tools import round1_seller as r1
     mod = load_seller_module()
     table = {
-        "ours_1.0": lambda st, po: mod.Seller(st, po, {"acc_next": 1.0}),
-        "ours_0.98": lambda st, po: mod.Seller(st, po, {"acc_next": 0.98}),
+        "now": lambda st, po: mod.Seller(st, po),
+        "round1": lambda st, po: r1.Seller(st, po),
+        "ours_1.0": lambda st, po: r1.Seller(st, po, {"acc_next": 1.0}),
+        "ours_0.98": lambda st, po: r1.Seller(st, po, {"acc_next": 0.98}),
     }
     if "example" in names:
         ex = load_example_seller()

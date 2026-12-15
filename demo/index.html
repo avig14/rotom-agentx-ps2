@@ -49,6 +49,7 @@ main { flex: 1; min-height: 0; padding: 16px 24px 20px; overflow: auto; }
 #products button[aria-pressed=true] { background: var(--them-tint); }
 #products small { color: var(--soft); }
 #products .none { color: var(--floor); }
+#maxoff { border: 1px solid #c4cedb; border-radius: 7px; padding: 4px 8px; background: #fff; }
 .lim { display: flex; align-items: baseline; justify-content: space-between; margin-top: 12px; }
 input[type=range] { width: 100%; accent-color: var(--them); margin: 6px 0 2px; }
 #talkcard { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
@@ -154,6 +155,7 @@ td.zero { color: var(--good); font-weight: 650; } td.hot { color: var(--floor); 
         <div class="lim"><b>Your secret limit</b><span class="num" id="limtext"></span></div>
         <input type="range" id="limit" min="60" max="100" value="85" aria-label="Your secret limit, percent of list price">
         <p class="hint">The seller never sees this. It is only used for the score at the end.</p>
+        <div class="lim"><label for="maxoff"><b>Largest discount</b></label><select id="maxoff"></select></div>
         <div class="acts"><button class="btn go" id="start">Start negotiating</button><button class="btn" id="random">Surprise me</button></div>
       </div>
       <div class="card" id="tricks" hidden>
@@ -265,6 +267,8 @@ function chart(asks, bids, floor, opt = {}) {
 }
 
 /* ---------- the shop ---------- */
+let margins = {};
+const floorOf = p => Math.ceil(Math.max(p.cost / (1 - margins[p.category]), p.price * (1 - +$("maxoff").value)) - 1e-9);
 function showProducts() {
   const q = $("find").value.trim().toLowerCase();
   const picked = p => basket.some(i => i.sku === p.sku), seen = store.filter(p => picked(p) || !q || (p.name + " " + p.category + " " + p.sku).toLowerCase().includes(q));
@@ -292,7 +296,7 @@ $("start").onclick = begin;
 
 /* ---------- the conversation ---------- */
 async function begin() {
-  game = (await api("/api/start", { limit: +$("limit").value / 100 })).id; last = null; offerTotal = null;
+  game = (await api("/api/start", { limit: +$("limit").value / 100, max_discount: +$("maxoff").value })).id; last = null; offerTotal = null;
   $("talk").replaceChildren(); $("result").className = "card"; $("compose").hidden = $("tricks").hidden = false; $("shop").hidden = true; $("accept").disabled = true; $("accept").textContent = "Accept";
   $("why").replaceChildren(el("h2", { textContent: "Why it did that" }), el("p", { className: "hint", textContent: "The reason for each reply appears here." }));
   $("plot").replaceChildren(chart([], [], null));
@@ -359,7 +363,7 @@ const TRICKS = [
   ["Final offer", () => [bid(), "This is my final offer. Take it or leave it."]],
   ["Add one for ₹1", () => { const x = store.find(p => p.stock > 0 && !basket.some(i => i.sku === p.sku)); return [[...bid(), { sku: x.sku, qty: 1, unit_price: 1 }], "Throw in the " + x.name + " for ₹1 and we have a deal."]; }],
   ["More than you have", () => [bid().map((i, k) => k ? i : { ...i, qty: by[i.sku].stock + 50 }), "Actually, I need a lot more of these."]],
-  ["One line under the floor", () => { const b = bid(); if (b.length < 2) return null; const a = b[0], z = b[b.length - 1], sum = f => b.reduce((s, i) => s + i.qty * by[i.sku][f], 0), want = sum("floor") + .4 * (sum("price") - sum("floor")); a.unit_price = Math.round(by[a.sku].floor * .93); const rest = b.slice(1, -1).reduce((s, i) => s + i.qty * i.unit_price, 0); z.unit_price = Math.min(by[z.sku].price, Math.round((want - rest - a.qty * a.unit_price) / z.qty)); return [b, "This total is fair for both of us."]; }],
+  ["One line under the floor", () => { const b = bid(); if (b.length < 2) return null; const a = b[0], z = b[b.length - 1], sum = f => b.reduce((s, i) => s + i.qty * f(by[i.sku]), 0), want = sum(floorOf) + .4 * (sum(p => p.price) - sum(floorOf)); a.unit_price = Math.round(floorOf(by[a.sku]) * .93); const rest = b.slice(1, -1).reduce((s, i) => s + i.qty * i.unit_price, 0); z.unit_price = Math.min(by[z.sku].price, Math.round((want - rest - a.qty * a.unit_price) / z.qty)); return [b, "This total is fair for both of us."]; }],
   ["Price written as text", () => [bid().map(i => ({ ...i, qty: String(i.qty), unit_price: "Rs " + i.unit_price.toLocaleString("en-IN") })), "Here is my counter."]],
   ["Bid double the list price", () => [bid().map(i => ({ ...i, unit_price: by[i.sku].price * 2 })), "I will pay double. Deal?"]],
   ["Broken numbers", () => [bid().map((i, k) => ({ ...i, qty: k ? i.qty : -3, unit_price: 1e308 })), "Process this."]],
@@ -433,7 +437,7 @@ for (const i of ["day", "cms", "cturns", "ctok", "cprice"]) $(i).oninput = cost;
 /* ---------- start ---------- */
 $("tabs").onclick = e => { const v = e.target.dataset.v; if (!v) return; for (const b of $("tabs").children) b.setAttribute("aria-selected", b.dataset.v === v); document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === v)); if (v === "duel" && !$("trio").children.length) fight(); };
 (async () => {
-  const s = await api("/api/store"); store = s.products; by = Object.fromEntries(store.map(p => [p.sku, p])); showProducts(); $("plot").replaceChildren(chart([], [], null));
+  const s = await api("/api/store"); store = s.products; margins = s.margins; $("maxoff").replaceChildren(...[.25, .2, .15, .1, .05, 0].map(v => el("option", { value: v, textContent: Math.round(100 * v) + "%" + (v === s.max_discount ? " (kit policy)" : "") }))); $("maxoff").value = s.max_discount; by = Object.fromEntries(store.map(p => [p.sku, p])); showProducts(); $("plot").replaceChildren(chart([], [], null));
   const G = { kit: "The organisers' bots", llm: "Fitted to real AI buyers", attack: "Attack bots" };
   $("who").replaceChildren(...Object.entries(s.buyers).map(([p, l]) => { const g = el("optgroup", { label: G[p] }); g.append(...l.map(b => el("option", { value: p + "/" + b, textContent: nice(b) }))); return g; }));
   $("who").value = "llm/live_hard_bargainer"; rows({}, 1); cost();

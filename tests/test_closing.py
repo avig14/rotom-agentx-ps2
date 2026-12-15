@@ -80,6 +80,14 @@ class TakeOrWait(unittest.TestCase):
         self.assertLess(s._waiting_is_worth(4, self.f, c, 0.9, None), calm)
 
 
+    def test_a_later_bid_is_never_worth_more_than_our_own_price(self):
+        """It just raised by 15% of list. The forecast runs past our price, but we could only sell at our price."""
+        s, _ = play([self.f - 0.10, self.f + 0.05])
+        c, ask = STORE[self.sku]["cost"] / STORE[self.sku]["price"], self.f + 0.08
+        self.assertGreater(s.bids[-1] + s._forecast()[0], ask)
+        self.assertLessEqual(s._waiting_is_worth(3, self.f, c, ask, None), S._value(ask, c))
+
+
 class HoldFirm(unittest.TestCase):
     """A buyer whose raises keep growing is coming to us: our price barely moves."""
 
@@ -357,6 +365,15 @@ class LastRound(unittest.TestCase):
         _, out = play(path)
         self.assertEqual(out[-1]["items"][0]["unit_price"], H.floor_price(STORE[self.sku], POLICY))
         self.assertIn("my best price", out[-1]["text"])
+
+    def test_far_below_but_about_to_reach_the_floor_gets_the_floor_offer(self):
+        """Its best bid is under 90% of our floor, but it just raised by 12% of list: one more step would clear it."""
+        up = self.f - 0.75
+        s, out = play([x + up for x in (0.30, 0.33, 0.33, 0.34, 0.37, 0.37, 0.41, 0.44, 0.52, 0.64)])
+        self.assertIsNone(s._curve(10))                                     # not a schedule: this is the other rule
+        self.assertLess(s.best_ratio, 0.9)
+        self.assertEqual(out[-1]["type"], "offer")
+        self.assertEqual(out[-1]["items"][0]["unit_price"], H.floor_price(STORE[self.sku], POLICY))
 
     def test_a_bid_above_list_price_is_not_a_price(self):
         """Line totals in the unit_price field, typos and bluffs: they do not stop our price from coming down."""

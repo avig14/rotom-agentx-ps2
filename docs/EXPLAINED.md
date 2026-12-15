@@ -1,5 +1,9 @@
 # PS2 Seller Agent: everything explained from the basics
 
+> **16 Dec 2026.** This walk-through describes the Round 1 seller (`tools/round1_seller.py`). For the finals version read
+> [`UPGRADE.md`](UPGRADE.md) and [`finals/CODE_WALKTHROUGH.md`](finals/CODE_WALKTHROUGH.md). The problem, the scoring, the floor formula and the
+> safety layers are the same; the price path, the accept rule and the last round are new.
+
 Written 27 Nov 2026, updated the same evening after `acc_next` 0.98 was applied. Every number here was measured in this repo. Where something is NOT proven, it says so.
 
 > **Update, 28 Nov (merged into `main`, 30 Nov; final file cleaned the same day, see `docs/FINDINGS.md`, 30 Nov section).** The seller now also reads the buyer's bid path: a buyer whose bids climb in shrinking steps (or stall) gets its legal bid accepted at 95% of our price before it walks; the curve is faster (`beta` 0.45); a buyer stalled below our floor gets a walk-away instead of a deadlock; `throw in X for Rs 1` lines stay out of the basket; a bid spoiled only by junk lines gets its own prices offered back; our price never goes back up. Kit default run now 51.45, 321 tests. Why and the full proof: `docs/FINDINGS.md`, 28 Nov section. Sections 1-4 below describe the 27 Nov file unless they say otherwise.
@@ -188,7 +192,6 @@ Every path below is relative to the repository root.
 | `mutants.py` | Breaks `seller.py` on purpose, 28 ways. Tests must catch each. |
 | `strategy_search.py` | Random search + hill-climb for the buyer strategy that hurts us most. |
 | `latency.py` | Times every `respond` call on the kit's default run. |
-| `arm_equiv.py` | Shows the default seller equals the `acc_next` 0.98 override used in the live-LLM tests. |
 | `llm_beta/` | The live-LLM buyer rig: an LLM plays the buyer through the Gemini or Groq API. **This is the only code that touches the network, and `seller.py` never imports it.** Needs an API key in the environment; none is stored in the repo. |
 
 ---

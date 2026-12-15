@@ -1,5 +1,9 @@
 # Red-team findings (26 Nov 2026; proof re-run 27 Nov after `acc_next` 0.98; buyer-reading changes 28 Nov)
 
+> **16 Dec 2026, finals version.** The strategy layer was rewritten after a study of 2,751 negotiations with real AI buyers. What the data
+> says, what changed, what each part is worth, and five ideas that failed: [`UPGRADE.md`](UPGRADE.md). Everything below is the record
+> up to Round 1 (30 Nov) and describes the Round 1 seller, kept as [`tools/round1_seller.py`](../tools/round1_seller.py).
+
 Seller: `seller.py` (rule-based, stdlib only). Score = value - policy - 0.5 truth - 0.25 deadlock, x100.
 All numbers below were measured in this repo. Noise between seeds is about +-1.5 points.
 

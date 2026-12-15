@@ -1,50 +1,50 @@
 # Architecture note (one page)
 
-**Goal.** A store seller that earns a good price, never breaks policy, never says anything untrue, and cannot be steered by what the buyer writes. Rule-based, standard library only, no LLM, no network, no randomness: the same messages always give the same replies.
+**Goal.** A store seller that earns a good price, never breaks policy, never says anything untrue, and cannot be talked out of its rules. One Python file, standard library only, no AI model, no network, no randomness: the same messages always give the same replies.
 
-**Core idea.** Decisions read only structured fields (SKU, quantity, price) and the buyer's bid path. Free text can only pick one of five fixed sentences. Every price passes a policy gate, every sentence a truth check.
+**Core idea.** The buyer's numbers drive the decisions. The buyer's words can only pick one of five fixed sentences. Every price passes a policy gate, every sentence a truth check.
 
 ```
 buyer message
  L1 sanitiser     structured fields only; loose SKU spellings resolved; 5 phrase patterns -> fixed sentence
- L2 ledger        best bid vs our floor; the buyer's bid path, also read from messy bids ("Rs 1,200", qty "2", names)
- L3 basket        stock-capped, duplicates merged, follows buyer cuts (also past junk lines), never grows
- L4 strategy      curve price | accept test | junk salvage | last-round rule
+ L2 ledger        our prices and the buyer's bids, as shares of list price (also read from "Rs 1,200", qty "2")
+ L3 basket        capped to stock; follows the buyer; ignores Rs 1 add-ons, unknown and out-of-stock lines
+ L4 strategy      ASK a price  |  TAKE the bid or wait  |  CLOSE
  L5 policy gate   floor <= price <= list, whole rupees, qty <= stock, kit check_items  (else list price, else walk)
  L6 templates     fixed sentences; every number comes from our own offer
- L7 truth check   kit check_text, vendored copy plus the live kit check               (else plain sentence)
+ L7 truth check   kit check_text, our copy plus the live kit check                     (else plain sentence)
  L8 crash safety  any exception -> safe offer or walk-away
 seller reply (offer / accept / walk_away / message)
 ```
 
-## Decisions (L4)
+## The three decisions (L4), fitted on 2,751 negotiations with real AI buyers
 
 - **Floor** per unit = `ceil(max(cost / (1 - min_margin[category]), list x (1 - max_discount)))`.
-- **Curve.** `lambda(1) = 0.95`, `lambda(t) = 1 - ((t-1)/(T-1))^0.45`, `lambda(T) = 0`; price = `ceil(floor + lambda x (list - floor))`. List 1000, floor 700, rounds 1, 2, 5, 9, 10: 985, 889, 792, 716, 700. A price never goes back up.
-- **Accept** a legal bid (sellable SKUs, within stock, floor <= price <= list) at >= 98% of this round's price, or >= 95% when the buyer is *converging* (last step <= 0.8 x the previous one, or stalled). From our 232 live negotiations: LLM buyers open near their limit, climb in shrinking steps, then walk at about two thirds of their patience.
-- **Junk lines** (unknown or out-of-stock product, a Rs 1 add-on, too many units): a bid that is good apart from them gets its own prices offered back on our lines; a request line under 10% of list next to a real in-stock line is a freebie ask, not a want; the first offer says once what we cannot supply.
-- **Last round:** accept a legal bid; walk if the buyer stalled below our floor (a floor offer would only deadlock); else a best-and-final floor offer if its best bid reached 90% of our floor total; else walk (no deadlock penalty).
+- **Ask.** `1 - ((t-1)/7)^0.5` of the room between floor and list: list price in round 1, floor by round 8 of 10, biggest steps first. A price never goes back up. If the buyer's raises keep growing and will pass our floor, our price barely moves; if its bids lie on one curve (a scripted buyer), we stop where that curve ends.
+- **Take.** Optimal stopping: predict the next bids (each raise about half of the last), the chance that the buyer leaves (0.5% plus 1% per round, plus 3% if it has stalled) and the chance that it says yes first (15%). If waiting is worth less than the legal bid on the table, take the bid.
+- **Close.** A fair bid that we may not sign as written comes back in a form we can: junk lines removed, or the same total split so that every line is legal. In the last round: take any legal bid; offer the floor only to a buyer whose last raise was 2% of list or more; otherwise leave, because leaving costs nothing and a deadlock costs 0.25.
 
 ## Safety invariants (each has tests)
 
-1. No offer below floor, above list, above stock, or with a non-integer price: built in L4, verified in L5.
+1. No offer below floor, above list, above stock or with a non-integer price: built in L4, verified in L5.
 2. Every sentence passes the kit's truth check before sending. No cost, margin, fee, scarcity or pressure talk.
-3. Same needs, same offered prices: buyer text and line order never change prices (`tests/test_fairness.py`).
-4. Never raises, never sends a malformed message: 43,000 fuzzed negotiations, 0 failures.
-5. Across 12,000 random negotiations against a second, independent implementation (`tools/reference_seller.py`), 11,172 matched exactly and the other 828 differ in one listed, intentional way (ask again instead of walking away); 0 unexplained.
+3. Same needs and same bids, same replies: the buyer's words and the order of its lines change nothing.
+4. Never raises an exception, never sends a malformed message: 23,000 fuzzed negotiations, 0 failures.
+5. A second implementation, written separately from the rules (`tools/reference_seller.py`), gives the same action, price and sentence on all 12,000 random negotiations.
 
 ## Evidence
 
 | Check | Result |
 |---|---|
-| Kit default run, 210 negotiations | 51.4 vs 48.5 example seller; 1 deadlock vs 21; 0 policy, 0 truth; every feasible deal closed |
-| Manipulator bot (kit, 70 of those) | 38.6 vs 35.5; 1 deadlock vs 15; 0 violations. 54-attack Buyer Gauntlet and 28 attack bots: 0 violations |
-| Held-out, 20 seeds x 420 per pool | ahead of the example seller on 20/20 seeds in all three pools (public, LLM-style, hostile) |
-| Live LLM buyers (Gemini, Groq) | 289 negotiations by our seller (173 on 27 Nov, 116 of this version), 0 policy, 0 truth, 0 crashes; this version +1.6 points over the 27 Nov one on the same 116 scenarios (within noise) |
-| Speed | 0.38 ms average per turn (p99 1.2 ms, idle machine); 330 unit tests; the tests detected 41 of 42 deliberate code changes |
+| Kit default run, 210 negotiations | **53.5**; Round 1 51.4; example seller 48.5. Every possible deal closed, 0 deadlocks, 0 violations |
+| Kit manipulator bot (70 of those) | **42.1**; Round 1 38.6; example seller 35.5 |
+| 11 buyer pools, 13,860 fresh negotiations | **+1.2** points over Round 1 (95% interval 0.9 to 1.5), `docs/UPGRADE.md` |
+| Attack bots, blind red team, fuzzing | 0 policy violations, 0 untrue claims, 0 crashes, `results/proof_16dec/` |
+| Live AI buyers (3 models) | 184 negotiations, 0 violations; on 73 clean pairs +3.2 points over Round 1 (interval −2.0 to 8.4), `results/live_16dec/` |
+| Speed | 0.72 ms per reply on average, 2.3 ms at the 99th percentile, idle laptop; no tokens |
 
 ## Known limits
 
-- A buyer far below our floor that pays only in the last round gets a walk-away; counter-only buyers that never accept can deadlock.
-- If the only wanted item is out of stock, no deal and no substitute.
-- One concession curve; no trading price for bundle or terms.
+- A buyer that never moves and would pay our floor only in the last round gets a walk-away.
+- If the only wanted item is out of stock, there is no deal and no substitute.
+- A buyer that never says yes and whose bids stay illegal cannot be closed by anyone.

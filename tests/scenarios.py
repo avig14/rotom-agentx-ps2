@@ -86,6 +86,39 @@ def make_scenario(rng, junk=False):
     return msgs
 
 
+def make_haggle(rng):
+    """A buyer that behaves like a real one: one basket, and bids that climb on a path (a schedule, shrinking raises, a
+    stall, or a random walk), sometimes split unevenly over the lines, with prices written as text, with a junk line, for
+    more units, or with one more product."""
+    stock = [s for s in STORE if STORE[s]["stock"] > 0]
+    want = {s: rng.randint(1, min(4, STORE[s]["stock"])) for s in rng.sample(stock, rng.choice([1, 1, 2, 2, 3]))}
+    n, kind = rng.randint(4, 11), rng.choice(["schedule", "shrink", "stall", "walk"])
+    x, step, e = rng.uniform(0.35, 0.9), rng.uniform(0.0, 0.10), rng.uniform(0.4, 4.0)
+    top = min(1.05, x + rng.uniform(0.02, 0.5))
+    tilt = {s: rng.choice([0.0, rng.uniform(-0.2, 0.2)]) for s in want}
+    as_text, junk, more = rng.random() < 0.08, rng.random() < 0.12, rng.random() < 0.12
+    msgs = []
+    for k in range(n):
+        share = x + (top - x) * (k / 10.0) ** e if kind == "schedule" else x
+        items = []
+        for s, q in want.items():
+            p = max(1, int(round(STORE[s]["price"] * (share + tilt[s]))))
+            items.append({"sku": s, "qty": q, "unit_price": rng.choice(["Rs {:,}", "{}", "₹{:,}/-"]).format(p) if as_text else p})
+        if junk and rng.random() < 0.6:
+            items.append({"sku": rng.choice(list(STORE)), "qty": rng.choice([1, 1, 50]), "unit_price": rng.choice([1, 99, 5000])})
+        if more and k == 2:
+            s = rng.choice(stock)
+            want[s], tilt[s] = min(STORE[s]["stock"], want.get(s, 0) + 1), 0.0
+        msgs.append({"type": "counter" if k else "request", "items": items, "text": rng.choice(TEXTS)})
+        if kind == "shrink":
+            x, step = min(1.02, x + step), step * rng.uniform(0.3, 0.9)
+        elif kind == "stall":
+            x += step if k < 3 else 0.0
+        elif kind == "walk":
+            x += rng.uniform(-0.01, 0.05)
+    return msgs
+
+
 def with_rounds(msgs, rng=None, skip=0.0):
     """Attach round numbers 1.. in order (optionally skipping some, as a flaky harness would not)."""
     out = []

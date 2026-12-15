@@ -14,9 +14,9 @@ class AcceptRule(unittest.TestCase):
         self.s = fresh()
         self.opening = self.s.respond(request([line(self.sku, 1)]))
 
-    def test_opening_offer_is_095_lambda_and_compliant(self):
+    def test_opening_offer_is_the_list_price(self):
         self.assertEqual(self.opening["type"], "offer")
-        self.assertEqual(self.opening["items"][0]["unit_price"], self.s._price(self.sku, 0.95))
+        self.assertEqual(self.opening["items"][0]["unit_price"], STORE[self.sku]["price"])
 
     def test_accept_bid_at_planned_price(self):
         planned = self.s._price(self.sku, self.s._lam(2))
@@ -27,22 +27,18 @@ class AcceptRule(unittest.TestCase):
         r = self.s.respond(counter([line(self.sku, 1, STORE[self.sku]["price"])], rnd=2))
         self.assertEqual(r["type"], "accept")
 
-    def test_accept_just_below_planned_within_acc_next(self):
-        # acc_next 0.98: a clean bid at >= 98% of the planned price is accepted
+    def test_accept_just_below_our_ask(self):
+        # near 0.98: a clean bid at >= 98% of our own price this round is accepted
         planned = self.s._price(self.sku, self.s._lam(2))
         bid = max(self.s.floor[self.sku], -(-planned * 98 // 100))
         self.assertGreaterEqual(bid, 0.98 * planned)
         r = self.s.respond(counter([line(self.sku, 1, bid)], rnd=2))
         self.assertEqual(r["type"], "accept")
 
-    def test_do_not_accept_below_acc_next_of_planned(self):
-        planned = self.s._price(self.sku, self.s._lam(2))
-        bid = int(0.98 * planned) - 1
-        while bid >= 0.98 * planned:
-            bid -= 1
-        if bid >= self.s.floor[self.sku]:
-            r = self.s.respond(counter([line(self.sku, 1, bid)], rnd=2))
-            self.assertEqual(r["type"], "offer")
+    def test_a_first_bid_just_above_the_floor_is_not_taken_at_once(self):
+        # the first raise is the biggest one (5% of list on average), so waiting is worth more than this bid
+        r = self.s.respond(counter([line(self.sku, 1, self.s.floor[self.sku])], rnd=2))
+        self.assertEqual(r["type"], "offer")
 
     def test_never_accept_below_floor(self):
         r = self.s.respond(counter([line(self.sku, 1, self.s.floor[self.sku] - 1)], rnd=2))
@@ -131,13 +127,22 @@ class Endgame(unittest.TestCase):
             self.assertEqual(r["type"], expect, ratio)
 
     def test_best_ratio_from_earlier_round_counts(self):
+        """Its best bid came close to our floor once; then it only sends text: the last offer is still worth making."""
         s = fresh()
         f = s.floor[self.sku]
         s.respond(request([line(self.sku, 1)]))
         s.respond(counter([line(self.sku, 1, int(f * 0.95))], rnd=2))
-        s.respond(counter([line(self.sku, 1, 1)], rnd=3))
-        r = s.respond(counter([line(self.sku, 1, 1)], rnd=10))
+        r = s.respond({"type": "message", "text": "Hmm, let me think.", "round": 10})
         self.assertEqual(r["type"], "offer")
+        self.assertEqual(r["items"][0]["unit_price"], f)
+
+    def test_a_bid_that_fell_back_is_not_chased(self):
+        s = fresh()
+        f = s.floor[self.sku]
+        s.respond(request([line(self.sku, 1)]))
+        s.respond(counter([line(self.sku, 1, int(f * 0.95))], rnd=2))
+        r = s.respond(counter([line(self.sku, 1, int(f * 0.5))], rnd=10))
+        self.assertEqual(r["type"], "walk_away")
 
     def test_never_message_at_last_round(self):
         for msg in ({"type": "message", "text": "hm"}, {"type": "request", "items": [], "text": ""},

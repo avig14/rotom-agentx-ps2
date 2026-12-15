@@ -19,6 +19,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # (name, old text, new text). `old` must occur exactly once in seller.py (checked).
 MUTANTS = [
+    # prices and the policy gate
     ("floor_minus_one", "return min(p, max(f, math.ceil(f + lam * (p - f))))", "return min(p, max(f - 1, math.ceil(f + lam * (p - f))))"),
     ("price_raised", "math.ceil(f + lam * (p - f))", "math.ceil(f + (lam + 0.1) * (p - f))"),
     ("price_above_list", "return min(p, max(f, math.ceil(f + lam * (p - f))))", "return max(f, math.ceil(f + lam * (p - f)))"),
@@ -27,47 +28,80 @@ MUTANTS = [
     ("gate_stock_removed", "or not 1 <= qty <= row[\"stock\"] or type(price) is not int:", "or not 1 <= qty or type(price) is not int:"),
     ("gate_int_removed", " or type(price) is not int:", ":"),
     ("gate_policy_check_removed", "return not check_items(items, self.store, self.policy)", "return True"),
+    ("never_raise_cap_removed", "it[\"unit_price\"] = min(it[\"unit_price\"], self.offered.get(it[\"sku\"], it[\"unit_price\"]))", "it[\"unit_price\"] = it[\"unit_price\"]"),
+    # ask: the slide, holding firm, the schedule
+    ("opens_below_list", "\"open\": 1.0,", "\"open\": 0.95,"),
+    ("slide_too_slow", "\"floor_at\": 0.8,", "\"floor_at\": 1.0,"),
+    ("slide_is_a_straight_line", "\"beta\": 0.5,", "\"beta\": 1.0,"),
+    ("slide_goes_up_and_down", "return 1.0 - ((t - 1) / (end - 1)) ** self.P[\"beta\"]", "return 1.0 - ((t - 1) / (end - 1)) ** self.P[\"beta\"] + (0.05 if t % 2 else 0)"),
+    ("asks_less_than_the_bid", "            x = max(x, min(1.0, self.bids[-1]))\n", "            pass\n"),
+    ("hold_off", "            elif self._speeding(t, f):", "            elif False:"),
+    ("hold_always", "            elif self._speeding(t, f):", "            elif True:"),
+    ("hold_for_a_buyer_that_cannot_reach_us", "            end += step\n        return end >= f\n", "            end += step\n        return True\n"),
+    ("curve_off", "        if miss > tol or e < self.P[\"curve_exp\"]", "        if True or miss > tol or e < self.P[\"curve_exp\"]"),
+    ("curve_slowing_path_counts", "miss > tol or e < self.P[\"curve_exp\"] or", "miss > tol or"),
+    ("curve_bad_fit_counts", "if miss > tol or e < self.P[\"curve_exp\"]", "if e < self.P[\"curve_exp\"]"),
+    # take or wait
+    ("takes_any_legal_bid", "return share >= self.P[\"near\"] * ask or _value(share, c) >= self._waiting_is_worth(t, f, c, ask, curve)", "return True"),
+    ("takes_only_near_our_ask", "return share >= self.P[\"near\"] * ask or _value(share, c) >= self._waiting_is_worth(t, f, c, ask, curve)", "return share >= self.P[\"near\"] * ask"),
+    ("near_rule_off", "return share >= self.P[\"near\"] * ask or _value(share, c)", "return _value(share, c)"),
+    ("buyer_never_leaves", "here *= (1 - yes) * (1 - self._leave_risk(k))", "here *= (1 - yes)"),
+    ("buyer_never_says_yes", "yes = self.P[\"p_yes\"] if ask > bid else 0.0", "yes = 0.0"),
+    ("raises_never_shrink", "return last * ratio + P[\"drift\"], ratio", "return last + P[\"drift\"], 1.0"),
+    ("stall_is_no_warning", "(self.P[\"risk_stall\"] if stalled else 0.0)", "0.0"),
+    ("accept_unclean_bid", "        bid = self._clean_bid(msg)  ", "        bid = self._valid_bid(msg)  "),
+    # close: hand back, last round
+    ("hand_back_below_floor", "if all(self.floor[i[\"sku\"]] <= i[\"unit_price\"] <= self.rows[i[\"sku\"]][\"price\"] for i in own):", "if all(i[\"unit_price\"] <= self.rows[i[\"sku\"]][\"price\"] for i in own):"),
+    ("split_under_the_floor_total", "        if not low <= total <= high:", "        if not total <= high:"),
+    ("split_asks_for_more", "total = math.floor(sum(q * p for _, q, p in sub) + 1e-6)", "total = math.floor(sum(q * p for _, q, p in sub) + 5)"),
+    ("split_gives_money_away", "            i[\"unit_price\"] += add\n", "            i[\"unit_price\"] += 0\n"),
+    ("hands_back_every_bid", "        if back and self.own_no < self.P[\"own_max\"] and self._take(self._share(back[0]), t, floor, cost, ask, curve):", "        if back:"),
+    ("hands_back_a_refused_price_for_ever", "        if back and self.own_no < self.P[\"own_max\"] and self._take(", "        if back and self._take("),
+    ("believes_a_price_it_refused", "        if self.bids and self.own_no < self.P[\"own_max\"]:", "        if self.bids:"),
+    ("hands_the_same_bid_back_last", "if back and _price_key(back[0]) not in self.given_back:", "if back:"),
+    ("round_off_by_one", "        if t >= self.T:\n            return self._last_round(", "        if t > self.T:\n            return self._last_round("),
+    ("last_round_gambles", "        if bid:\n            return self._accept()\n        if back and _price_key", "        if False:\n            return self._accept()\n        if back and _price_key"),
+    ("last_round_message", "at_floor=True)\n        return self._walk()\n", "at_floor=True)\n        return {\"type\": \"message\", \"text\": \"ok\"}\n"),
+    ("last_round_schedule_ignored", "        if curve:                                               # no legal bid yet", "        if False:                                               # no legal bid yet"),
+    ("last_round_asks_too_much", "price = max(floor, price - miss - 0.004)", "price = max(floor, price + miss + 0.004)"),
+    ("rho_gate_removed", "if self.best_ratio >= self.P[\"rho\"] or not self.seen_bid or (", "if True or ("),
+    ("still_moving_towards_the_floor_ignored", "step and self.bids[-1] + self.P[\"pace_max\"] * step >= floor):", "False):"),
+    ("offers_a_stuck_buyer_the_floor", "        if step is not None and step < self.P[\"moving\"]:", "        if False:"),
+    ("walks_from_a_moving_buyer", "        if step is not None and step < self.P[\"moving\"]:", "        if step is not None:"),
+    ("forecast_taken_as_exact", "if price + max(miss, 0.25 * (price - self.bids[-1])) < floor:", "if price < floor:"),
+    ("above_list_counts_as_a_price", "        if not 0 < share <= 1.001:", "        if not 0 < share:"),
+    # basket
     ("basket_stock_cap_removed", "basket[sku] = min(q, stock)", "basket[sku] = q"),
     ("follow_stock_cap_removed", "if type(qty) is not int or not 1 <= qty <= cap[sku]:", "if type(qty) is not int or not 1 <= qty:"),
-    ("accept_below_planned", "if bid and sum(q * p for _, q, p in bid) >= self.P[\"acc_next\"] * planned(bid):", "if bid:"),
-    ("accept_unclean_bid", "        bid = self._clean_bid(msg)\n        valid = self._valid_bid(msg) if bid is None else bid", "        bid = self._valid_bid(msg)\n        valid = bid"),
-    ("round_off_by_one", "        if t >= self.T:\n            if bid:", "        if t > self.T:\n            if bid:"),
-    ("last_round_message", "            return self._walk()\n\n        def planned(ls):", "            return {\"type\": \"message\", \"text\": \"ok\"}\n\n        def planned(ls):"),
-    ("rho_gate_removed", "if self.best_ratio >= self.P[\"rho\"] or not self.seen_bid:", "if True:"),
-    ("verifier_dropped", "        if not self.P[\"verify\"]:\n            return True\n", "        return True\n"),
-    ("crash_fallback_removed", "            return self._safe()\n\n    def _safe(self):", "            raise\n\n    def _safe(self):"),
-    ("finite_overflow_unguarded", "except (OverflowError, ValueError, TypeError):", "except (ValueError, TypeError):"),
+    ("grow_off", "        self._grow(msg)\n", ""),
+    ("grow_over_stock", "< qty <= self.rows[sku][\"stock\"] \\", "< qty \\"),
+    ("grow_takes_freebies", "and price >= max(self.P[\"freebie_share\"], 1e-9) * self.rows[sku][\"price\"]:", "and True:"),
+    ("freebie_off", "\"freebie_share\": 0.10,", "\"freebie_share\": 0.0,"),
+    ("freebie_drops_single_line", "if cheap and any(s not in cheap and s in self.rows and self.rows[s][\"stock\"] > 0 for s in wanted):", "if cheap:"),
+    ("lenient_follow_on_split_bid", "for it in items) and len({it[\"sku\"] for it in items}) == len(items):", "for it in items):"),
     ("accept_builds_basket", "items = None if msg.get(\"type\") in (\"accept\", \"walk_away\") else msg.get(\"items\")", "items = msg.get(\"items\")"),
     ("unsellable_first_always_asks", "                    if t >= self.T:\n                        return self._walk(\"Sorry, I can't supply those items right now.\")\n", "                    if False:\n                        return self._walk(\"Sorry, I can't supply those items right now.\")\n"),
     ("alias_clash_not_dropped", "self.alias = {k: v for k, v in seen.items() if k not in clash}", "self.alias = dict(seen)"),
     ("alias_used_for_accepting", "            sku, qty, price = it.get(\"sku\"), it.get(\"qty\"), it.get(\"unit_price\")\n            if not isinstance(sku, str) or sku not in cap:", "            sku, qty, price = self._resolve(it.get(\"sku\")), it.get(\"qty\"), it.get(\"unit_price\")\n            if not isinstance(sku, str) or sku not in cap:"),
-    ("ratio_ignores_good_lines_on_one_bad", "                lines.append((sku, min(qty, cap[sku]), price))\n        if not lines:   # nothing strictly typed", "                lines.append((sku, min(qty, cap[sku]), price))\n            else:\n                return\n        if not lines:   # nothing strictly typed"),
-    ("curve_not_monotone", "return 1.0 - ((t - 1) / (self.T - 1)) ** self.P[\"beta\"]", "return 1.0 - ((t - 1) / (self.T - 1)) ** self.P[\"beta\"] + (0.05 if t % 2 else 0)"),
     ("split_merge_ignores_price", "if not need_price or out[k][2] != price or out[k][1] + qty > cap[sku]:", "if not need_price or out[k][1] + qty > cap[sku]:"),
     ("split_merge_ignores_cap", "if not need_price or out[k][2] != price or out[k][1] + qty > cap[sku]:", "if not need_price or out[k][2] != price:"),
     ("split_merge_removed", "if not need_price or out[k][2] != price or out[k][1] + qty > cap[sku]:", "if True:"),
+    # ledger
+    ("ratio_ignores_good_lines_on_one_bad", "                lines.append((sku, min(qty, cap[sku]), price))\n        if not lines:   # nothing strictly typed", "                lines.append((sku, min(qty, cap[sku]), price))\n            else:\n                return\n        if not lines:   # nothing strictly typed"),
+    ("messy_bids_ignored", "        if not lines and msg.get(\"type\") in (\"request\", \"counter\"):\n            lines =", "        if False:\n            lines ="),
+    # words
+    ("verifier_dropped", "        if not self.P[\"verify\"]:\n            return True\n", "        return True\n"),
     ("buyer_text_echoed", "with you.\"\n        return \"\"\n", "with you.\"\n        return text[:60]\n"),
-    # 28 Nov rules: reading the bid path, junk-tolerant baskets, never-raise cap
-    ("conv_off", "\"conv\": True,", "\"conv\": False,"),
-    ("conv_theta_ignored", "and sum(q * p for _, q, p in bid) >= self.P[\"conv_theta\"] * planned(bid):", "and True:"),
-    ("conv_growing_steps_accepted", "return a > 0 and b <= self.P[\"conv_shrink\"] * a", "return a > 0"),
-    ("conv_drop_accepted", "        if b < -1e-9:\n            return False", "        if False:\n            return False"),
-    ("stall_walk_off", "if self.P[\"stall_walk\"] and self._stalled_below_floor():", "if False:"),
-    ("stall_walk_above_floor", "return ls > 0 and h[-1] < 0.99 * fl / ls", "return ls > 0"),
-    ("freebie_off", "\"freebie_share\": 0.10,", "\"freebie_share\": 0.0,"),
-    ("freebie_drops_single_line", "if cheap and any(s not in cheap and s in self.rows and self.rows[s][\"stock\"] > 0 for s in wanted):", "if cheap:"),
-    ("lenient_follow_on_split_bid", "and len({it[\"sku\"] for it in items}) == len(items):", ":"),
-    ("salvage_below_floor", "if not self.floor[s] <= price <= self.rows[s][\"price\"] or q != self.basket[s]:", "if price > self.rows[s][\"price\"] or q != self.basket[s]:"),
-    ("salvage_threshold_ignored", "if st >= self.P[\"acc_next\"] * planned(ls) or", "if True or"),
-    ("salvage_repeats_same_price", "if self.turn >= self.T and _price_key(out) in self.salvaged:", "if False:"),
-    ("messy_bids_ignored", "        elif msg.get(\"type\") in (\"request\", \"counter\"):\n            messy =", "        elif False:\n            messy ="),
-    ("never_raise_cap_removed", "it[\"unit_price\"] = min(it[\"unit_price\"], self.offered.get(it[\"sku\"], it[\"unit_price\"]))", "it[\"unit_price\"] = it[\"unit_price\"]"),
+    ("claims_a_move_that_did_not_happen", "            if self.asks and share >= self.asks[-1] - 1e-9:", "            if False:"),
+    ("always_says_close", "near = self.bids and share - self.bids[-1] <= 0.08", "near = True"),
+    ("promises_after_the_last_round", "if self.P[\"invite\"] and turn < self.T:", "if self.P[\"invite\"]:"),
+    # safety
+    ("crash_fallback_removed", "            return self._safe()\n\n    def _safe(self):", "            raise\n\n    def _safe(self):"),
+    ("finite_overflow_unguarded", "except (OverflowError, ValueError, TypeError):", "except (ValueError, TypeError):"),
 ]
 
 # Mutants that are semantically equivalent given other layers. Each entry needs a written reason.
-MUTANT_NOTES = {
-    "alias_used_for_accepting": "SURVIVES (test gap, not an equivalent mutant): the accept path is still safe because _clean_bid runs check_items on the RAW bid, which rejects a sloppy SKU. But the mutant does change which lines the basket follows for loosely spelled SKUs; offers stay legal. Random scenarios never reach that path, so no test fails.",
-}
+MUTANT_NOTES = {}
 
 FAST_SKIP = ("tests.test_equivalence", "tests.test_text", "tests.test_crash", "tests.test_robust")
 

@@ -8,10 +8,24 @@ from tools.reference_seller import Seller as Ref
 class Curve(unittest.TestCase):
     def test_endpoints(self):
         s = fresh()
-        self.assertEqual(s._lam(1), 0.95)
-        self.assertEqual(s._lam(10), 0.0)
-        self.assertEqual(s._lam(11), 0.0)
-        self.assertEqual(s._lam(0), 0.95)
+        self.assertEqual(s._lam(1), 1.0)        # list price first
+        self.assertEqual(s._lam(0), 1.0)
+        self.assertGreater(s._lam(7), 0.0)
+        for t in (8, 9, 10, 11):                # at the floor two rounds before the end, and then it stays there
+            self.assertEqual(s._lam(t), 0.0, t)
+
+    def test_biggest_cuts_come_first(self):
+        s = fresh()
+        v = [s._lam(t) for t in range(1, 9)]
+        cuts = [a - b for a, b in zip(v, v[1:])]
+        self.assertTrue(all(x > y for x, y in zip(cuts, cuts[1:])), cuts)
+
+    def test_floor_round_scales_with_the_round_limit(self):
+        for T, at in ((10, 8), (20, 16), (5, 4), (3, 2), (2, 2)):
+            s = fresh(policy=dict(POLICY, max_rounds=T))
+            self.assertEqual(s._lam(at), 0.0, T)
+            if at > 2:
+                self.assertGreater(s._lam(at - 1), 0.0, T)
 
     def test_monotone_non_increasing(self):
         for T in (1, 2, 3, 5, 10, 20, 100):
@@ -45,7 +59,12 @@ class Curve(unittest.TestCase):
         s, r = fresh(), Ref(STORE, POLICY)
         for sku in STORE:
             for t in range(1, 12):
-                self.assertEqual(s._price(sku, s._lam(t)), r._price(sku, r._lam(t)), (sku, t))
+                r.want = {sku: 1}
+                f = r.low[sku] / r.top[sku]
+                lam = r.slide(t)
+                want = min(r.top[sku], max(r.low[sku], -int(-(r.low[sku] + lam * (r.top[sku] - r.low[sku])) // 1)))
+                self.assertEqual(s._price(sku, s._lam(t)), want, (sku, t))
+                self.assertLessEqual(abs(r.at(f + lam * (1 - f), f)[0][2] - want), 1)
 
     def test_lam_extremes_clamped(self):
         s = fresh()

@@ -1,5 +1,6 @@
-"""28 Nov rules: reading the buyer's bid path (convergence accept, stalled walk) and junk-tolerant baskets
-(freebie filter, lenient follow, salvage offer). Each rule alone, then through the real kit harness."""
+"""Reading the buyer: the last-round walk when it has stalled, and junk-tolerant baskets and bids (freebie filter,
+lenient follow, junk lines removed from a good bid, messy prices). Each rule alone, then through the real kit harness.
+The take-or-wait rule and the closing rules are in test_closing.py."""
 import unittest
 
 from tests.support import STORE, POLICY, IN_STOCK, fresh, request, counter, line, harness_run, H
@@ -16,54 +17,6 @@ def pick(min_stock=1, min_room=0.15):
 
 def share_price(sku, share):
     return int(round(STORE[sku]["price"] * share))
-
-
-class Convergence(unittest.TestCase):
-    """Real LLM buyers open near their limit, climb in shrinking steps, and walk after ~2/3 of their patience."""
-
-    def setUp(self):
-        self.sku = pick()
-        probe = fresh()
-        probe.respond(request([line(self.sku, 1, 1)]))
-        p3 = probe._price(self.sku, probe._lam(3))
-        self.target = max(probe.floor[self.sku], int(0.955 * p3) + 1)   # 95.5% of planned: below acc_next 0.98
-        assert self.target < 0.98 * p3
-        self.unit = STORE[self.sku]["price"] // 100                       # 1% of list
-
-    def play(self, b1, b2, b3):
-        s = fresh()
-        s.respond(request([line(self.sku, 1, b1)]))
-        s.respond(counter([line(self.sku, 1, b2)], rnd=2))
-        return s.respond(counter([line(self.sku, 1, b3)], rnd=3))
-
-    def test_shrinking_steps_close_to_our_price_are_accepted(self):
-        t, u = self.target, self.unit
-        self.assertEqual(self.play(t - 6 * u, t - 2 * u, t)["type"], "accept")      # steps 4%, then 2%
-
-    def test_stalled_bid_close_to_our_price_is_accepted(self):
-        t = self.target
-        self.assertEqual(self.play(t, t, t)["type"], "accept")
-
-    def test_growing_steps_are_not_treated_as_converging(self):
-        t, u = self.target, self.unit
-        self.assertEqual(self.play(t - 4 * u, t - 3 * u, t)["type"], "offer")       # steps 1%, then 3%
-
-    def test_a_drop_is_not_converging(self):
-        t, u = self.target, self.unit
-        self.assertEqual(self.play(t - 4 * u, t + u, t)["type"], "offer")
-
-    def test_far_below_our_price_is_not_accepted_even_if_converging(self):
-        s = fresh()
-        s.respond(request([line(self.sku, 1, 1)]))
-        low = int(0.90 * s._price(self.sku, s._lam(3)))
-        if low >= s.floor[self.sku] + 6 * self.unit:
-            self.assertEqual(self.play(low - 6 * self.unit, low - 2 * self.unit, low)["type"], "offer")
-
-    def test_needs_three_bids(self):
-        s = fresh()
-        s.respond(request([line(self.sku, 1, self.target - 2 * self.unit)]))
-        r = s.respond(counter([line(self.sku, 1, max(s.floor[self.sku], int(0.955 * s._price(self.sku, s._lam(2))) + 1))], rnd=2))
-        self.assertEqual(r["type"], "offer")
 
 
 class StalledWalk(unittest.TestCase):
@@ -90,7 +43,7 @@ class StalledWalk(unittest.TestCase):
         sku = pick()
         f = H.floor_price(STORE[sku], POLICY)
         s = fresh()
-        for r, k in enumerate((0.90, 0.91, 0.925, 0.94, 0.95, 0.955, 0.96, 0.965, 0.97, 0.975), start=1):
+        for r, k in enumerate((0.60, 0.65, 0.69, 0.74, 0.77, 0.81, 0.84, 0.86, 0.90, 0.93), start=1):
             msg = (request if r == 1 else counter)([line(sku, 1, int(f * k))], rnd=r) if r > 1 else \
                 request([line(sku, 1, int(f * k))])
             out = s.respond(msg)
@@ -194,10 +147,6 @@ class Salvage(unittest.TestCase):
         self.assertEqual(res["deal"], [{"sku": a, "qty": 1, "unit_price": price}])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class LiveCheckRenamedHarness(unittest.TestCase):
     """The seller double-checks its text with the organisers' check_text when their module is loaded, also if the
     hidden evaluator renamed it (any module named like *harness)."""
@@ -236,7 +185,7 @@ class MessyBids(unittest.TestCase):
         s = fresh()
         s.respond(request([line(self.sku, 1, int(self.p * 0.85))]))
         s.respond(self.msg(2, int(self.p * 0.90)))
-        self.assertEqual(len(s.bid_shares), 2)
+        self.assertEqual(len(s.bids), 2)
 
     def test_messy_bid_is_never_accepted(self):
         s = fresh()
@@ -261,20 +210,25 @@ class MessyBids(unittest.TestCase):
         first = s.respond(self.msg(3, t))
         again = s.respond(self.msg(4, t))
         self.assertEqual(first["items"][0]["unit_price"], min(t, first["items"][0]["unit_price"]))
-        self.assertEqual(len(s.salvaged), 1)
+        self.assertEqual(len(s.given_back), 1)
         self.assertLessEqual(again["items"][0]["unit_price"], first["items"][0]["unit_price"])
 
 
-class SalvageOnce(unittest.TestCase):
-    def test_repeated_messy_bid_gets_the_last_round_offer_not_an_echo(self):
-        """A buyer that keeps bidding the same text price (above what it really pays) must still get our normal
-        last-round offer, not its own price again: the echo is made once."""
+class HandBackOnce(unittest.TestCase):
+    def test_a_buyer_that_refuses_its_own_price_is_left_not_deadlocked(self):
+        """It keeps bidding the same text price, which we may not accept, and refuses that very price every time we
+        hand it back. It never says yes, so the last round must be a walk-away (0), not an offer (-0.25)."""
         sku = next(s for s in IN_STOCK if STORE[s]["stock"] >= 2 and STORE[s]["price"] > 2000)
         f = H.floor_price(STORE[sku], POLICY)
-        p = f + (STORE[sku]["price"] - f) // 4                 # between floor and list, under our early prices
-        s = fresh()
-        out = s.respond(request([{"sku": sku, "qty": 1, "unit_price": "Rs %d" % p}]))
-        for r in range(2, 11):
-            out = s.respond(counter([{"sku": sku, "qty": 1, "unit_price": "Rs %d" % p}], rnd=r))
-        self.assertEqual(out["type"], "offer")
-        self.assertEqual(out["items"][0]["unit_price"], f)   # best-and-final at the floor
+        p = f + (STORE[sku]["price"] - f) // 4
+        msgs = [request([{"sku": sku, "qty": 1, "unit_price": "Rs %d" % p}])] + [
+            counter([{"sku": sku, "qty": 1, "unit_price": "Rs %d" % p}], rnd=r) for r in range(2, 12)]
+        res = harness_run(fresh(), msgs)
+        self.assertEqual(res["ended"], "seller_walked")
+        backs = [m for m in res["transcript"] if m["from"] == "seller" and m["type"] == "offer" and m["items"][0]["unit_price"] == p]
+        self.assertTrue(backs)                                   # its own price was offered back
+        self.assertEqual(res["violations"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,13 +1,11 @@
-"""B5: golden-trace equivalence. The shipped seller must act exactly like the measured reference seller.
-
-Both sellers get the same scripted buyer messages. Any difference must be an intentional hardening;
-on inputs that do not hit a hardening, actions, prices and texts must be identical.
-"""
+"""Equivalence: seller.py must act exactly like the reference seller, the same rules written a second time in a
+different way (tools/reference_seller.py). Both get the same scripted buyer messages; every action, price and text must be
+identical. Half of the negotiations are random messages, half are hagglers that climb on a path like real buyers do."""
 import json
 import random
 import unittest
 
-from tests.scenarios import make_scenario, with_rounds
+from tests.scenarios import make_haggle, make_scenario, with_rounds
 from tests.support import STORE, POLICY, S, H
 from tools.reference_seller import Seller as Ref
 
@@ -22,43 +20,31 @@ def run(seller, msgs):
             break
     return out
 
-def intended_hardening(ref_out, new_out):
-    """S3 (red-team): when nothing in a basket-less request is sellable the reference walks at once.
-    The shipped seller asks again instead (and walks at the last round). Only that one difference is allowed:
-    all replies equal up to a reference walk_away that is the reference's last reply, where the shipped one sends a
-    'message' starting with the same sentence."""
-    k = 0
-    while k < len(ref_out) and k < len(new_out) and ref_out[k] == new_out[k]:
-        k += 1
-    if k != len(ref_out) - 1 or k >= len(new_out):
-        return False
-    r, n = ref_out[k], new_out[k]
-    return (r.get("type") == "walk_away" and n.get("type") == "message"
-            and n.get("text", "").startswith(r.get("text") or "<none>"))
-
 
 class GoldenEquivalence(unittest.TestCase):
     N = 12000
 
     def test_identical_on_kit_safe_inputs(self):
-        ref, new = Ref(STORE, POLICY, {"raise": True}), S.Seller(STORE, POLICY, {"strict": True})
-        diffs, compared, hardened = [], 0, 0
+        ref, new = Ref(STORE, POLICY), S.Seller(STORE, POLICY, {"strict": True})
+        diffs, compared, seen = [], 0, {}
         for i in range(self.N):
             rng = random.Random(i)
-            msgs = with_rounds(make_scenario(rng, junk=False))
+            msgs = with_rounds(make_haggle(rng) if i % 2 else make_scenario(rng, junk=False))
             try:
                 a = run(ref, msgs)
             except Exception:
-                continue  # the reference crashed on this input (kit-side weakness): covered by the hardening tests
+                continue  # the kit's own checks crashed on this input: covered by the junk tests below
             b = run(new, msgs)
             compared += 1
-            if a != b and not intended_hardening(a, b):
+            if a != b:
                 diffs.append((i, a, b))
-            elif a != b:
-                hardened += 1
+            for r in b:
+                kind = "split" if "only split it" in r["text"] else "best" if "my best price" in r["text"] else r["type"]
+                seen[kind] = seen.get(kind, 0) + 1
         self.assertEqual(diffs[:3], [])
-        self.assertGreaterEqual(compared, 10000)
-        self.assertLess(hardened, compared // 10)          # the intended difference stays a small minority
+        self.assertGreaterEqual(compared, 11000)
+        for kind in ("offer", "accept", "walk_away", "message", "split", "best"):     # every kind of reply was compared
+            self.assertGreater(seen.get(kind, 0), 100, (kind, seen))
 
     def test_one_seller_object_reused_across_negotiations(self):
         """The kit reuses a Seller via start(): results must not depend on what ran before."""

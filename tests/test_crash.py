@@ -139,39 +139,17 @@ class BrokenData(unittest.TestCase):
         self.assertEqual(b.stats["turns"], 0)
 
 
-class TotalMatch(unittest.TestCase):
-    def test_default_is_off(self):
-        self.assertFalse(S.DEFAULT_PARAMS["total_match"])
+class HandBack(unittest.TestCase):
+    """A fair bid we may not accept as it stands is handed back in a form we can sign (see also test_closing.py)."""
 
-    def test_off_never_matches(self):
-        s = mk()
-        sku = IN_STOCK[0]
-        s.respond(request([line(sku, 1)]))
-        s.respond(counter([line(sku, 1, STORE[sku]["price"] // 2)], rnd=2))
-        self.assertEqual(s.stats["matched"], 0)
-
-    def test_on_fuzz_is_policy_and_truth_clean(self):
-        s = mk(total_match=True, strict=True)
-        used = 0
+    def test_fuzz_is_policy_and_truth_clean_and_uses_the_rule(self):
+        s = mk(strict=True)
         for i in range(1500):
             rng = random.Random(500000 + i)
             msgs = [dict(m) for m in make_scenario(rng, junk=False)]
             res = harness_run(s, msgs)
             self.assertEqual(res["violations"], [], i)
-            used = s.stats["matched"]
-        self.assertGreater(used, 0)  # the path was exercised
-
-    def test_matched_offer_is_compliant_and_not_above_bid_total(self):
-        s = mk(total_match=True)
-        a, b = IN_STOCK[0], IN_STOCK[1]
-        s.respond(request([line(a, 1), line(b, 1)]))
-        lines = [(a, 1, 0), (b, 1, 0)]
-        ft = s.floor[a] + s.floor[b]
-        lt = STORE[a]["price"] + STORE[b]["price"]
-        for total in (ft, ft + 1, (ft + lt) // 2, lt):
-            out = s._matched_offer(lines, total)
-            self.assertTrue(s._gate(out))
-            self.assertLessEqual(sum(i["unit_price"] for i in out), max(total, ft))
+        self.assertGreater(s.stats["given_back"], 0)  # the path was exercised
 
 
 if __name__ == "__main__":

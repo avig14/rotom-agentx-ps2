@@ -2,20 +2,25 @@
 
 One class, `Seller(store, policy)`, pure standard library, Python 3.9 compatible, no LLM, no network.
 
-Layers (see architecture.md):
+Layers (see ARCHITECTURE_1PAGE.md):
   L1 mirror + sanitizer   read only structured fields; buyer text only triggers fixed sentences
-  L2 ledger               what was offered, what the buyer bid, best bid ratio, the buyer's bid path
-  L3 basket               what we can sell: stock-capped, duplicate-merged, follows buyer reductions
-                          (also past junk lines), ignores "throw in X for Rs 1" freebie asks
-  L4 strategy             one concession curve + accept rule + round-10 endgame; reads the bid path:
-                          a buyer closing in on its limit (shrinking steps) gets its bid accepted before it
-                          walks, a buyer stalled below the floor gets a walk instead of a deadlock, and a
-                          good bid spoiled only by junk lines gets its own prices offered back (never higher
-                          than we already asked: our prices never go back up)
+  L2 ledger               what we asked, what the buyer bid (as shares of list price), best bid ratio
+  L3 basket               what we can sell: stock-capped, duplicate-merged, follows the buyer's changes,
+                          ignores "throw in X for Rs 1" freebie asks
+  L4 strategy             three decisions, each from the numbers only:
+                            ask    list price first, then a fast slide to the floor by round 8 of 10
+                            take   optimal stopping: take the bid when waiting for the next raise is worth
+                                   less than the risk that the buyer leaves
+                            close  hand a fair but unusable bid back in a form we can sign (junk lines
+                                   removed, or the same total split legally); last round: close or walk
   L5 policy gate          every offer re-checked against floor / list / stock / integer price
   L6 template realizer    fixed sentences, numbers only from our own offer
   L7 truth verifier       every text checked with the harness rules before sending
   L8 crash safety         never raises, always returns a valid message
+
+The numbers in L4 were measured on 2,751 negotiations with real LLM buyers (docs/UPGRADE.md). What they show:
+LLM buyers rarely say yes (15% of the offers they can afford), so most deals close when the seller takes their
+bid; their raises shrink, then they leave.
 
 The harness helpers (floor price, policy check, text check, context) are vendored here so this file
 has no dependency on the kit. They are hardened against junk input but identical on valid input.
@@ -27,26 +32,40 @@ import sys
 # --------------------------------------------------------------------------- parameters
 
 DEFAULT_PARAMS = {
-    "beta": 0.45,           # concession exponent: lambda(t) = 1 - ((t-1)/(T-1)) ** beta
-    "acc_ref": 0,           # accept a clean bid if it is >= our own planned offer at round t + acc_ref
-    "acc_next": 0.98,       # multiplier on that planned total (clean bids are already >= floor per line)
-    "rho": 0.90,            # round-T: offer the floor if best bid ratio (bid total / floor total) >= rho
-    "open_lam": 0.95,       # share of the discount room kept on the opening offer
-    "total_match": False,   # counter an unclean-but-good bid with its own total, allocated compliantly
-    "follow": True,         # follow buyer reductions of the basket
-    "verify": True,         # run the text verifier before sending
+    # L4 ask: our price slides from list to floor, biggest cuts first (shares of the room between floor and list)
+    "open": 1.0,            # first offer: list price
+    "beta": 0.5,            # shape of the slide: 1 - ((t-1)/(end-1)) ** beta
+    "floor_at": 0.8,        # share of the rounds by which we are at the floor (round 8 of 10)
+    # L4 take: is the bid on the table worth more than waiting? (shares of list price, chances per round)
+    "near": 0.98,           # a legal bid at this share of our own ask is taken at once
+    "first_raise": 0.20,    # expected first raise, as a share of the distance from the opening bid to list
+    "decay": 0.5,           # an LLM buyer's next raise is about half of its last one ...
+    "own": 0.5,             # ... mixed half and half with the pattern of this buyer's own raises
+    "drift": 0.003,         # small raise to expect even from a buyer that has stalled
+    "risk0": 0.005,         # chance that it leaves after our next offer ...
+    "risk": 0.010,          # ... growing by this much every round ...
+    "risk_max": 0.10,       # ... up to this ...
+    "risk_stall": 0.03,     # ... and higher when its bid has stopped moving
+    "p_yes": 0.15,          # chance that it says yes to our own offer
+    # L4 patience: a buyer whose raises keep growing is coming to us
+    "hold_up": 1.05,        # raises growing by this factor, three times in a row: barely move our price
+    "hold_step": 0.004,     # ... by this share of list ...
+    "pace_max": 1.6,        # ... if at that pace (each raise at most this times the last) it will pass our floor
+    "curve_tol": 0.0035,    # all bids within this distance of one smooth curve: a buyer on a schedule
+    "curve_exp": 1.25,      # ... that speeds up (exponent above this) ...
+    "curve_next": 0.010,    # ... and will raise by at least this much: forecast its bids from the curve
+    # L4 close
+    "rho": 0.90,            # last round, no legal bid: offer the floor if the best bid reached this share of it ...
+    "moving": 0.02,         # ... and the last raise was at least this share of list; otherwise walk
+    "own_max": 2,           # its own price refused this often: its bids do not tell what it will pay
+    "freebie_share": 0.10,  # lines bid under this share of list (next to an in-stock real line) are not a want
+    # L1-L8 switches
     "prefix": True,         # answer manipulation phrases with a fixed sentence
+    "invite": True,         # close offers with an invitation to accept or to bid our price
+    "short_note": True,     # first offer says what we cannot supply ("I can't supply X", "up to N x Y")
+    "verify": True,         # run the text verifier before sending
     "live_check": True,     # also run the kit's own check_text when its module is already loaded
     "strict": False,        # tests only: re-raise internal errors instead of the safe fallback
-    "conv": True,           # converging buyer: accept its clean bid early (see _converging)
-    "conv_theta": 0.95,     # ... if the bid is at least this share of our planned total this round
-    "conv_shrink": 0.8,     # ... and its last step is at most this share of the step before
-    "conv_stall": True,     # ... a stalled buyer (two steps of at most 0.2% of list) also counts as converging
-    "stall_walk": True,     # last round: walk instead of the floor offer if the buyer stalled below our floor
-    "lenient_follow": True,   # follow a counter's in-basket lines even when it also carries junk lines
-    "freebie_share": 0.10,  # request lines bid under this share of list (next to an in-stock real line) are not a want
-    "salvage": True,        # an unclean bid whose basket lines would be acceptable: offer exactly those prices
-    "short_note": True,     # first offer says what we cannot supply ("I can't supply X", "up to N x Y")
 }
 
 # --------------------------------------------------------------------------- vendored harness helpers
@@ -318,7 +337,7 @@ def _num(v):
     """A price for READING only (bid path, salvage offers), lenient like an LLM buyer's JSON: 1200, 1200.0,
     "1200", "1,200", "Rs 1,200", "₹1,200/-". Never used to accept: the harness judges the buyer's raw values."""
     if _is_num(v):
-        return float(v) if _finite(v) else None
+        return float(v) if _finite(v) and abs(v) < 1e12 else None
     if isinstance(v, str) and len(v) <= 40:
         t = v.strip().lower()
         for junk in ("₹", "rs.", "rs", "inr", "/-", ",", " "):
@@ -330,6 +349,11 @@ def _num(v):
 
 def _price_key(items):
     return tuple(sorted((i["sku"], i["qty"], i["unit_price"]) for i in items))
+
+
+def _value(share, cost):
+    """The kit's value of a deal at this share of list price: its profit / the profit at list price."""
+    return (share - cost) / max(1e-9, 1 - cost)
 
 
 _LIVE = []   # the organisers' harness module once found (it never unloads), so the search runs until it is found
@@ -360,7 +384,7 @@ class Seller:
         except Exception:
             pass
         self.stats = dict(turns=0, offers=0, text_fallback=0, gate_fallback=0, crash=0, accepts=0, walks=0,
-                          floor_offers=0, matched=0, live_flag=0)
+                          floor_offers=0, given_back=0, live_flag=0)
         self.store, self.policy = {}, {}
         self.rows, self.floor, self.T, self.alias = {}, {}, 10, {}
         try:
@@ -407,9 +431,11 @@ class Seller:
         """Reset all per-negotiation state. The kit reuses one Seller object across negotiations."""
         self.max_basket, self.basket, self.note = None, {}, ""
         self.turn, self.best_ratio, self.seen_bid = 0, 0.0, False
-        self.bid_shares = []    # each valid bid's total as a share of list for its lines, in order
+        self.bids = []          # the buyer's bids, as shares of list for their lines, in order
+        self.asks = []          # our offers, the same way
+        self.own_no = 0         # offers at (or under) its own last bid that the buyer refused
         self.offered = {}       # sku -> lowest unit price we have offered: our prices never go back up
-        self.salvaged = set()   # buyer prices we already offered back (not repeated in the last round: see _salvage)
+        self.given_back = set()  # bids we already handed back (not repeated in the last round)
         self.ctx = Context(self.store, self.policy)
 
     # ------------------------------------------------------------------ L8
@@ -433,21 +459,120 @@ class Seller:
             pass
         return {"type": "walk_away", "text": _SAFE_WALK}
 
-    # ------------------------------------------------------------------ L4 curve
+    # ------------------------------------------------------------------ L4 ask: our own price
 
     def _price(self, sku, lam):
         f, p = self.floor[sku], self.rows[sku]["price"]
         return min(p, max(f, math.ceil(f + lam * (p - f))))
 
     def _lam(self, t):
-        if t >= self.T:
+        """Share of the room between floor and list that we still ask for in round t."""
+        end = max(1, int(round(self.P["floor_at"] * self.T)))
+        if t >= self.T or t >= end > 1:
             return 0.0
         if t <= 1:
-            return self.P["open_lam"]
-        return 1.0 - ((t - 1) / (self.T - 1)) ** self.P["beta"]
+            return self.P["open"]
+        return 1.0 - ((t - 1) / (end - 1)) ** self.P["beta"]
 
     def _lines(self, lam):
         return [{"sku": s, "qty": q, "unit_price": self._price(s, lam)} for s, q in self.basket.items()]
+
+    def _room(self):
+        """(floor, cost) of the basket as shares of its list price."""
+        ls = sum(q * self.rows[s]["price"] for s, q in self.basket.items())
+        return (sum(q * self.floor[s] for s, q in self.basket.items()) / ls,
+                sum(q * self.rows[s]["cost"] for s, q in self.basket.items()) / ls)
+
+    def _ask(self, t, f, curve):
+        """Our price for this round as a share of list: the slide, never under the buyer's own bid, never up."""
+        x = f + self._lam(t) * (1 - f)
+        if self.bids and self.own_no < self.P["own_max"]:
+            x = max(x, min(1.0, self.bids[-1]))
+        if self.asks:
+            last = self.asks[-1]
+            if curve:
+                x = max(x, curve[0](len(self.bids) + self.T - t))   # do not ask less than where it will end
+            elif self._speeding(t, f):
+                x = max(x, last - self.P["hold_step"])      # its raises keep growing: barely move
+            x = min(x, last)
+        return max(f, min(1.0, x))
+
+    def _speeding(self, t, f):
+        """The last three raises each grew, and at that pace its bid will pass our floor by the last round: it is
+        coming to us, so there is no need to run towards it."""
+        h = self.bids[-4:]
+        d = [b - a for a, b in zip(h, h[1:])]
+        if len(d) < 3 or min(d) < -1e-9 or d[-1] < 0.004 or any(
+                y < self.P["hold_up"] * x or y < x + 0.0005 for x, y in zip(d, d[1:])):
+            return False
+        end, step = h[-1], d[-1]
+        growth = min(self.P["pace_max"], d[-1] / d[-2]) if d[-2] > 0 else self.P["pace_max"]
+        for _ in range(self.T - t):
+            step *= growth
+            end += step
+        return end >= f
+
+    def _curve(self, t):
+        """A buyer on a schedule (software, not a person): five or more bids on one smooth, speeding-up curve
+        a + c * k ** e, within rounding. Returns (price at bid number k, misfit), or None. Seen in about 0.5% of real
+        LLM negotiations; scripted buyers always do it."""
+        h, n = self.bids, len(self.bids)
+        if t < 0.7 * self.T or n < 5 or h[-1] - h[0] < 0.02 or any(y < x - 1e-9 for x, y in zip(h, h[1:])):
+            return None
+        my, best = sum(h) / n, None
+        for j in range(24):
+            e = 0.4 * 1.12 ** j
+            xs = [k ** e for k in range(n)]
+            mx = sum(xs) / n
+            c = sum((x - mx) * (y - my) for x, y in zip(xs, h)) / sum((x - mx) ** 2 for x in xs)
+            miss = max(abs(my + c * (x - mx) - y) for x, y in zip(xs, h))
+            if best is None or miss < best[0]:
+                best = (miss, e, my - c * mx, c)
+        miss, e, a, c = best
+        tol = max(self.P["curve_tol"], 5.5 / min(self.rows[s]["price"] for s in self.basket))
+        if miss > tol or e < self.P["curve_exp"] or a + c * n ** e - h[-1] < self.P["curve_next"]:
+            return None
+        return (lambda k: min(1.0, a + c * k ** e)), miss
+
+    # ------------------------------------------------------------------ L4 take: optimal stopping
+
+    def _forecast(self):
+        """(next raise, size of each later raise relative to the one before), from the buyer's own bids."""
+        h, P = self.bids, self.P
+        if len(h) < 2:
+            return P["first_raise"] * max(0.0, 1 - h[-1]), P["decay"]
+        last = max(0.0, h[-1] - h[-2])
+        own = P["decay"]
+        if len(h) >= 3 and h[-2] - h[-3] > 0.004 and last > 0:
+            own = last / (h[-2] - h[-3])
+        ratio = max(0.0, min(1.2, P["own"] * own + (1 - P["own"]) * P["decay"]))
+        return last * ratio + P["drift"], ratio
+
+    def _leave_risk(self, t):
+        stalled = len(self.bids) >= 2 and self.bids[-1] - self.bids[-2] < 0.005
+        return min(self.P["risk_max"], self.P["risk0"] + self.P["risk"] * max(0, t - 1)) + \
+            (self.P["risk_stall"] if stalled else 0.0)
+
+    def _waiting_is_worth(self, t, f, c, ask, curve):
+        """Best expected value of letting the buyer bid on and taking a later bid: follow its predicted bids round by
+        round, count the chance that it has left by then and the chance that it says yes to our price first."""
+        raise_, ratio = self._forecast()
+        bid, here, earned, best = self.bids[-1], 1.0, 0.0, 0.0
+        for k in range(t, self.T):
+            yes = self.P["p_yes"] if ask > bid else 0.0
+            earned += here * yes * _value(ask, c)
+            here *= (1 - yes) * (1 - self._leave_risk(k))
+            if curve:
+                bid = max(bid, curve[0](len(self.bids) + k - t))
+            else:
+                bid, raise_ = min(1.0, bid + raise_), raise_ * ratio
+            if bid >= f:
+                best = max(best, earned + here * _value(bid, c))
+        return best
+
+    def _take(self, share, t, f, c, ask, curve):
+        """Take a bid at this share of list now, or wait for a better one?"""
+        return share >= self.P["near"] * ask or _value(share, c) >= self._waiting_is_worth(t, f, c, ask, curve)
 
     # ------------------------------------------------------------------ L1 mirror
 
@@ -532,57 +657,46 @@ class Seller:
             self.best_ratio = max(self.best_ratio, sum(q * p for _, q, p in lines) / ft)
 
     def _note_bid(self, lines):
-        """Remember a valid bid as a share of list price, so baskets of different size compare."""
-        listed = sum(q * self.rows[s]["price"] for s, q, _ in lines)
-        if listed > 0:
-            self.bid_shares.append(sum(q * p for _, q, p in lines) / listed)
+        """Remember a bid as a share of list price, so baskets of different size compare. A bid above list price (a
+        line total in the unit_price field, a typo, a trick) or of nothing says nothing about what it will pay."""
+        share = sum(q * p for _, q, p in lines) / sum(q * self.rows[s]["price"] for s, q, _ in lines)
+        if not 0 < share <= 1.001:
+            return
+        if self.bids and self.asks:
+            self.own_no += self.asks[-1] <= self.bids[-1] + 0.001       # it refused its own price
+        self.bids.append(share)
 
-    def _converging(self):
-        """True when the buyer is closing in on its limit: real LLM buyers open near their limit and climb in
-        shrinking steps, then walk after about two thirds of their patience. Three or more bids, the last
-        step not larger than conv_shrink x the step before, or two stalled steps (no real move)."""
-        h = self.bid_shares
-        if len(h) < 3:
-            return False
-        a, b = h[-2] - h[-3], h[-1] - h[-2]
-        if b < -1e-9:
-            return False                       # the buyer went down: not converging, maybe a trick
-        if a <= 0.002 and b <= 0.002:
-            return self.P["conv_stall"]        # stalled: two steps of at most 0.2% of list
-        return a > 0 and b <= self.P["conv_shrink"] * a
+    # ------------------------------------------------------------------ L4 close: hand a fair bid back
 
-    def _stalled_below_floor(self):
-        """The buyer's last three bids moved at most 0.2% of list each step and sit below our floor share:
-        it is at its limit and the limit is under the floor, so no compliant deal exists."""
-        h = self.bid_shares
-        if len(h) < 3 or not self.basket:
-            return False
-        if abs(h[-1] - h[-2]) > 0.002 or abs(h[-2] - h[-3]) > 0.002:
-            return False
-        fl = sum(q * self.floor[s] for s, q in self.basket.items())
-        ls = sum(q * self.rows[s]["price"] for s, q in self.basket.items())
-        return ls > 0 and h[-1] < 0.99 * fl / ls
-
-    def _salvage(self, msg):
-        """A bid we may not accept only because of junk lines (unknown / out-of-stock product, Rs 1 add-on,
-        too many units): its lines on our basket, at the buyer's own prices, if they cover the whole basket
-        and every price is legal. Offering exactly that is the buyer's own price, minus the junk."""
-        if not self.P["salvage"] or msg.get("type") not in ("request", "counter"):
+    def _give_back(self, msg):
+        """A bid on our whole basket that we may not accept as it stands, in a form we can sign, or None:
+        its own prices without the junk lines (unknown or out-of-stock product, Rs 1 add-on, too many units), or, if
+        the total is fair but one line is under its own floor, the same total split legally. More than half of the
+        fair multi-item bids of real LLM buyers are split that way. Returns (items, True if we changed the split)."""
+        if msg.get("type") not in ("request", "counter"):
             return None
         sub = self._lenient_lines(msg.get("items"))
-        if not sub or {s for s, _, _ in sub} != set(self.basket):
+        if not sub or {s: q for s, q, _ in sub} != self.basket or any(p is None for _, _, p in sub):
             return None
-        out = []
-        for s, q, p in sub:
-            if p is None:
-                return None
-            price = int(math.ceil(p))
-            if not self.floor[s] <= price <= self.rows[s]["price"] or q != self.basket[s]:
-                return None
-            out.append({"sku": s, "qty": q, "unit_price": price})
-        if self.turn >= self.T and _price_key(out) in self.salvaged:
-            return None      # last round, already offered back and not taken: make the normal last offer instead
-        return out
+        own = [{"sku": s, "qty": q, "unit_price": int(math.ceil(p))} for s, q, p in sub]
+        if all(self.floor[i["sku"]] <= i["unit_price"] <= self.rows[i["sku"]]["price"] for i in own):
+            return own, False
+        if len(sub) < 2:
+            return None
+        total = math.floor(sum(q * p for _, q, p in sub) + 1e-6)
+        low = sum(q * self.floor[s] for s, q, _ in sub)
+        high = sum(q * self.rows[s]["price"] for s, q, _ in sub)
+        if not low <= total <= high:
+            return None
+        lam = (total - low) / (high - low) if high > low else 0.0
+        out = [{"sku": s, "qty": q, "unit_price": self.floor[s] + int(lam * (self.rows[s]["price"] - self.floor[s]))}
+               for s, q, _ in sub]
+        left = total - sum(i["qty"] * i["unit_price"] for i in out)
+        for i in sorted(out, key=lambda i: (i["qty"], i["sku"])):      # the last few rupees of rounding
+            add = min(left // i["qty"], self.rows[i["sku"]]["price"] - i["unit_price"])
+            i["unit_price"] += add
+            left -= add * i["qty"]
+        return out, True
 
     # ------------------------------------------------------------------ L3 basket
 
@@ -647,13 +761,29 @@ class Seller:
         n = row.get("name") if isinstance(row, dict) else None
         return n if isinstance(n, str) and n else sku
 
+    def _grow(self, msg):
+        """The buyer wants more: accept a higher quantity or another product as part of the basket, if it bids a real
+        price on it (not a freebie) and we can supply all of it. A quantity above stock, an out-of-stock product or a
+        Rs 1 add-on is a trick or a mistake, and never grows the basket."""
+        items = msg.get("items")
+        for it in items[:200] if msg.get("type") == "counter" and isinstance(items, list) else []:
+            if not isinstance(it, dict):
+                continue
+            sku, qty, price = it.get("sku"), it.get("qty"), it.get("unit_price")
+            if isinstance(sku, str) and sku in self.rows and type(qty) is int and type(price) in (int, float) \
+                    and _finite(price) and self.max_basket.get(sku, 0) < qty <= self.rows[sku]["stock"] \
+                    and price >= max(self.P["freebie_share"], 1e-9) * self.rows[sku]["price"]:
+                self.max_basket[sku] = qty
+
     def _follow(self, msg):
-        if not self.P["follow"] or msg.get("type") not in ("request", "counter"):
+        """Follow the buyer's changes to the basket."""
+        if msg.get("type") not in ("request", "counter"):
             return
+        self._grow(msg)
         lines = self._lines_ok(msg.get("items"), False)
         if lines:
             self.basket = {s: q for s, q, _ in lines}
-        elif self.P["lenient_follow"]:
+        else:
             # A counter that also carries junk (an unknown or out-of-stock product, a Rs 1 add-on, too many
             # units): follow its lines that ARE in our basket, so one junk line cannot freeze the basket.
             # Only when every line is well formed and names a real store product: a malformed line (qty as
@@ -719,22 +849,38 @@ class Seller:
     def _names(self, items):
         return " and ".join("%d x %s" % (i["qty"], self._name(i["sku"])) for i in items)
 
-    def _text(self, items, turn, at_floor, prefix, first):
+    def _text(self, items, turn, at_floor, prefix, first, split=False):
         total = sum(i["qty"] * i["unit_price"] for i in items)
         listed = sum(i["qty"] * self.rows[i["sku"]]["price"] for i in items)
         saving = listed - total
         names = self._names(items)
         tail = " That is ₹{:,} off list price.".format(saving) if saving > 0 else ""
         tot = "₹{:,}".format(total)
-        if at_floor and turn >= self.T:
+        if split:
+            core = "%s in total works for me. I only split it differently: %s." % (tot, " and ".join(
+                "%d x %s at ₹%s each" % (i["qty"], self._name(i["sku"]), "{:,}".format(i["unit_price"])) for i in items))
+            core += " Say accept and it's yours."
+        elif at_floor and turn >= self.T:
             core = "This is my best price: %s for %s." % (names, tot) + tail + " I can't go lower than this."
         elif turn <= 1:
             core = "I can do %s for %s." % (names, tot) + tail
         else:
-            lead = ("Thanks for the counter. I can come down to", "Let me move a bit. How about",
-                    "I'm happy to meet you part of the way:")[turn % 3]
+            share = self._share(items)
+            if self.asks and share >= self.asks[-1] - 1e-9:
+                lead = "I can still do"                     # our price did not move: do not claim that it did
+            else:
+                lead = ("Thanks for the counter. I can come down to", "Let me move a bit. How about",
+                        "I'm happy to meet you part of the way:")[turn % 3]
             core = "%s %s for %s." % (lead, tot, names) + tail
+            if self.P["invite"] and turn < self.T:
+                core += self._invitation(share, tot)
         return " ".join(p for p in (prefix, self.note if first and self.P["short_note"] else "", core) if p)
+
+    def _invitation(self, share, total):
+        """Tell the buyer how to close. LLM buyers that keep haggling take the same price more often when asked
+        (live test: 66% against 45%). Always true: a bid at the price we just offered is taken next round."""
+        near = self.bids and share - self.bids[-1] <= 0.08
+        return (" We are close now." if near else "") + " Say accept, or bid %s, and it's yours." % total
 
     def _prefix(self, text):
         if not self.P["prefix"] or not isinstance(text, str):
@@ -783,27 +929,33 @@ class Seller:
 
     # ------------------------------------------------------------------ emit
 
-    def _emit(self, items, turn, msg, first, at_floor=False):
+    def _emit(self, items, turn, msg, first, at_floor=False, split=False):
         if not self._gate(items):
             self.stats["gate_fallback"] += 1
             items = self._lines(1.0)
             if not self._gate(items):
                 return self._walk("Sorry, I can't put together a compliant offer for these items.")
-            at_floor = False
+            at_floor = split = False
         for it in items:   # never ask more than we already offered (both prices are legal, so this stays legal)
             it["unit_price"] = min(it["unit_price"], self.offered.get(it["sku"], it["unit_price"]))
             self.offered[it["sku"]] = it["unit_price"]
-        text = self._text(items, turn, at_floor, self._prefix(msg.get("text")), first)
+        text = self._text(items, turn, at_floor, self._prefix(msg.get("text")), first, split)
         if not self._verified(items, text):
-            plain = self._text(items, turn, at_floor, "", False)
+            plain = self._text(items, turn, at_floor, "", False, split)
             if self._verified(items, plain):
                 text = plain
             else:
                 self.stats["text_fallback"] += 1
                 text = _PLAIN_OFFER
         self.ctx.add_items(items)
+        self.asks.append(self._share(items))
         self.stats["offers"] += 1
         return {"type": "offer", "items": items, "text": text}
+
+    def _share(self, items):
+        """Total of priced lines as a share of their list price."""
+        return (sum(i["qty"] * i["unit_price"] for i in items) /
+                sum(i["qty"] * self.rows[i["sku"]]["price"] for i in items))
 
     def _walk(self, text="Thanks for your time. I can't reach a price that works within our store policy."):
         self.stats["walks"] += 1
@@ -812,19 +964,6 @@ class Seller:
     def _accept(self):
         self.stats["accepts"] += 1
         return {"type": "accept", "text": "Deal, thank you!"}
-
-    # ------------------------------------------------------------------ optional total-matched counter
-
-    def _matched_offer(self, lines, bid_total):
-        """Offer for the bid's lines at no more than the bid total, same share of room on every line."""
-        ft = sum(q * self.floor[s] for s, q, _ in lines)
-        lt = sum(q * self.rows[s]["price"] for s, q, _ in lines)
-        lam = 0.0 if lt <= ft else max(0.0, min(1.0, (bid_total - ft) / (lt - ft)))
-        out = []
-        for s, q, _ in lines:
-            f, p = self.floor[s], self.rows[s]["price"]
-            out.append({"sku": s, "qty": q, "unit_price": min(p, max(f, f + math.floor(lam * (p - f))))})
-        return out
 
     # ------------------------------------------------------------------ L4 decisions
 
@@ -851,57 +990,53 @@ class Seller:
             self._follow(msg)
         if not self.basket:
             return self._walk()
+
         self._track_bid(msg)
-        bid = self._clean_bid(msg)
-        valid = self._valid_bid(msg) if bid is None else bid
-        if valid:
-            self._note_bid(valid)
-        elif msg.get("type") in ("request", "counter"):
-            messy = [(s, q, p) for s, q, p in self._lenient_lines(msg.get("items")) if p is not None]
-            if messy:
-                self._note_bid(messy)
+        bid = self._clean_bid(msg)                              # a bid we may accept exactly as it stands
+        lines = bid or self._valid_bid(msg)
+        if not lines and msg.get("type") in ("request", "counter"):
+            lines = [(s, q, p) for s, q, p in self._lenient_lines(msg.get("items")) if p is not None]
+        if lines:
+            self._note_bid(lines)
+        back = None if bid else self._give_back(msg)            # ... or one we can hand back in a form we can sign
 
-        salvage = self._salvage(msg) if bid is None else None
+        floor, cost = self._room()
         if t >= self.T:
-            if bid:
-                return self._accept()
-            if salvage:
-                self.stats["salvaged"] = self.stats.get("salvaged", 0) + 1
-                self.salvaged.add(_price_key(salvage))
-                return self._emit(salvage, t, msg, first)
-            if self.P["total_match"] and valid:
-                total = sum(q * p for _, q, p in valid)
-                if total >= sum(q * self.floor[s] for s, q, _ in valid):
-                    self.stats["matched"] += 1
-                    return self._emit(self._matched_offer(valid, total), t, msg, first)
-            if self.P["stall_walk"] and self._stalled_below_floor():
-                return self._walk()      # it stopped moving below our floor: a floor offer would only deadlock
-            if self.best_ratio >= self.P["rho"] or not self.seen_bid:
-                self.stats["floor_offers"] += 1
-                return self._emit(self._lines(0.0), t, msg, first, at_floor=True)
-            return self._walk()
-
-        def planned(ls):
-            lam = self._lam(t + self.P["acc_ref"])
-            return sum(q * self._price(s, lam) for s, q, _ in ls)
-
-        if bid and sum(q * p for _, q, p in bid) >= self.P["acc_next"] * planned(bid):
+            return self._last_round(msg, first, floor, bid, back)
+        curve = self._curve(t)
+        ask = self._ask(t, floor, curve)
+        if bid and self._take(self.bids[-1], t, floor, cost, ask, curve):
             return self._accept()
-        if bid and self.P["conv"] and self._converging() \
-                and sum(q * p for _, q, p in bid) >= self.P["conv_theta"] * planned(bid):
-            self.stats["conv_accepts"] = self.stats.get("conv_accepts", 0) + 1
+        if back and self.own_no < self.P["own_max"] and self._take(self._share(back[0]), t, floor, cost, ask, curve):
+            return self._hand_back(back, t, msg, first)
+        return self._emit(self._lines((ask - floor) / (1 - floor) if floor < 1 else 0.0), t, msg, first)
+
+    def _hand_back(self, back, t, msg, first):
+        self.stats["given_back"] += 1
+        self.given_back.add(_price_key(back[0]))
+        return self._emit(back[0], t, msg, first, split=back[1])
+
+    def _last_round(self, msg, first, floor, bid, back):
+        """Our last turn. Take any legal bid; hand a fair one back (once); offer the floor if that can still close;
+        otherwise leave, because a walk-away costs nothing and a deadlock costs 0.25. With its bid still under the
+        floor, a real LLM buyer took the last offer 15 times in 28 if its last raise was 2% of list or more, and 6
+        times in 222 if it was smaller; an offer pays from about 1 in 3."""
+        if bid:
             return self._accept()
-        if salvage:
-            st = sum(i["qty"] * i["unit_price"] for i in salvage)
-            ls = [(i["sku"], i["qty"], i["unit_price"]) for i in salvage]
-            if st >= self.P["acc_next"] * planned(ls) or \
-                    (self.P["conv"] and self._converging() and st >= self.P["conv_theta"] * planned(ls)):
-                self.stats["salvaged"] = self.stats.get("salvaged", 0) + 1
-                self.salvaged.add(_price_key(salvage))
-                return self._emit(salvage, t, msg, first)
-        if self.P["total_match"] and bid is None and valid:
-            total = sum(q * p for _, q, p in valid)
-            if total >= self.P["acc_next"] * planned(valid):
-                self.stats["matched"] += 1
-                return self._emit(self._matched_offer(valid, total), t, msg, first)
-        return self._emit(self._lines(self._lam(t)), t, msg, first)
+        if back and _price_key(back[0]) not in self.given_back:
+            return self._hand_back(back, self.turn, msg, first)
+        curve = self._curve(self.turn)
+        if curve:                                               # no legal bid yet, but we can tell its next price
+            price, miss = curve[0](len(self.bids)), curve[1]
+            if price + max(miss, 0.25 * (price - self.bids[-1])) < floor:       # even a raise 25% above forecast
+                return self._walk()                                             # would stay under the floor
+            price = max(floor, price - miss - 0.004)            # just under it
+            return self._emit(self._lines((price - floor) / (1 - floor) if floor < 1 else 0.0), self.turn, msg, first)
+        step = self.bids[-1] - self.bids[-2] if len(self.bids) >= 2 else None
+        if step is not None and step < self.P["moving"]:
+            return self._walk()                                 # it has stopped moving under our floor
+        if self.best_ratio >= self.P["rho"] or not self.seen_bid or (
+                step and self.bids[-1] + self.P["pace_max"] * step >= floor):
+            self.stats["floor_offers"] += 1
+            return self._emit(self._lines(0.0), self.turn, msg, first, at_floor=True)
+        return self._walk()

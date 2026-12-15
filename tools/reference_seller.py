@@ -210,6 +210,21 @@ class Seller:
             return None
         return (lambda k: min(1.0, a + c * k ** e)), miss
 
+    def plausible(self):
+        """Lowest and highest next bid over all curves that fit within 2.5 rupees of the best one."""
+        y, found = self.bids(), {}
+        n = len(y)
+        for j in range(92):
+            e = 0.4 * 1.03 ** j
+            x = [float(k) ** e for k in range(n)]
+            sx, sy, sxx, sxy = sum(x), sum(y), sum(v * v for v in x), sum(u * v for u, v in zip(x, y))
+            c = (n * sxy - sx * sy) / (n * sxx - sx * sx)
+            a = (sy - c * sx) / n
+            found[a + c * n ** e] = max(abs(a + c * u - v) for u, v in zip(x, y))
+        limit = min(found.values()) + 2.5 / sum(q * self.top[s] for s, q in self.want.items())
+        near = sorted(bid for bid, miss in found.items() if miss <= limit)
+        return near[0], near[-1]
+
     def ask(self, floor, curve):
         bids, asks = self.bids(), self.asks()
         least = [floor, floor + self.slide(self.t) * (1 - floor)]
@@ -370,7 +385,10 @@ class Seller:
                 return self.offer(back[0], first, split=back[1])
             if curve:
                 x, miss = curve[0](len(self.bids())), curve[1]
-                return walk if x + max(miss, 0.25 * (x - self.bids()[-1])) < floor else self.offer(self.at(max(floor, x - miss - 0.004), floor), first)
+                low, high = self.plausible()
+                if floor > x and floor > high + miss:
+                    return walk
+                return self.offer(self.at(max(floor, min(low, x - miss) - 0.002), floor), first)
             h = self.bids()[-2:]
             step = h[1] - h[0] if len(h) == 2 else None
             near = not self.ratios or max(self.ratios) >= 0.9 or (step and h[1] + 1.6 * step >= floor)

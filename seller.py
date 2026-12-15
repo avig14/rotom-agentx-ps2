@@ -56,6 +56,7 @@ DEFAULT_PARAMS = {
     "curve_tol": 0.0035,    # all bids within this distance of one smooth curve: a buyer on a schedule
     "curve_exp": 1.25,      # ... that speeds up (exponent above this) ...
     "curve_next": 0.010,    # ... and will raise by at least this much: forecast its bids from the curve
+    "curve_slack": 2.5,     # rupees of rounding: curves that fit the bids this equally well are all possible
     # L4 close
     "rho": 0.90,            # last round, no legal bid: offer the floor if the best bid reached this share of it ...
     "moving": 0.02,         # ... and the last raise was at least this share of list; otherwise walk
@@ -535,6 +536,21 @@ class Seller:
         if miss > tol or e < self.P["curve_exp"] or a + c * n ** e - h[-1] < self.P["curve_next"]:
             return None
         return (lambda k: min(1.0, a + c * k ** e)), miss
+
+    def _next_range(self):
+        """(lowest, highest) next bid over every curve that fits the bids about as well as the best one. Bids are rounded,
+        so many curves fit equally well, and a single guess asks a few rupees too much now and then."""
+        h, n, fits = self.bids, len(self.bids), []
+        my = sum(h) / n
+        for j in range(92):
+            e = 0.4 * 1.03 ** j
+            xs = [k ** e for k in range(n)]
+            mx = sum(xs) / n
+            c = sum((x - mx) * (y - my) for x, y in zip(xs, h)) / sum((x - mx) ** 2 for x in xs)
+            fits.append((max(abs(my + c * (x - mx) - y) for x, y in zip(xs, h)), my - c * mx + c * n ** e))
+        slack = self.P["curve_slack"] / sum(q * self.rows[s]["price"] for s, q in self.basket.items())
+        good = [bid for miss, bid in fits if miss <= min(fits)[0] + slack]
+        return min(good), max(good)
 
     # ------------------------------------------------------------------ L4 take: optimal stopping
 
@@ -1030,9 +1046,10 @@ class Seller:
         curve = self._curve(self.turn)
         if curve:                                               # no legal bid yet, but we can tell its next price
             price, miss = curve[0](len(self.bids)), curve[1]
-            if price + max(miss, 0.25 * (price - self.bids[-1])) < floor:       # even a raise 25% above forecast
-                return self._walk()                                             # would stay under the floor
-            price = max(floor, price - miss - 0.004)            # just under it
+            low, high = self._next_range()
+            if max(price, high + miss) < floor:
+                return self._walk()                             # even the best case stays under the floor
+            price = max(floor, min(price - miss, low) - 0.002)  # just under the lowest bid it may make
             return self._emit(self._lines((price - floor) / (1 - floor) if floor < 1 else 0.0), self.turn, msg, first)
         step = self.bids[-1] - self.bids[-2] if len(self.bids) >= 2 else None
         if step is not None and step < self.P["moving"]:

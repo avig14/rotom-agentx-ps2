@@ -348,6 +348,15 @@ class LastRound(unittest.TestCase):
         self.assertGreaterEqual(ask(out[-1]), self.f - 1e-3)
         self.assertLessEqual(ask(out[-1]), self.f + 0.03)
 
+    def test_rounded_bids_do_not_make_us_ask_too_much(self):
+        """Two kit negotiations that deadlocked because we asked 4 and 9 rupees more than the buyer would pay."""
+        hard = {"hard_bargainer": B.BUYERS["hard_bargainer"]}
+        scenarios = B.make_scenarios(STORE, POLICY, 210, 8, B.BUYERS)
+        for k in ("neg-101", "neg-170"):
+            sc = next(x for x in scenarios if x["id"] == k)
+            res = H.run_negotiation(fresh(), hard[sc["buyer"]](sc, STORE, random.Random(sc["seed"])), STORE, POLICY, k)
+            self.assertEqual(res["ended"], "deal", k)
+
     def test_schedule_that_stays_under_the_floor_is_left(self):
         sched = [0.45 + (self.f - 0.06 - 0.45) * (k / 10) ** 2 for k in range(10)]
         _, out = play(sched)

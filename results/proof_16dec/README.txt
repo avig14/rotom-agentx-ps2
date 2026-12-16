@@ -1,5 +1,7 @@
-Proof of the finals version, 16 Dec 2026. All files describe seller.py with the hash in seller_sha256.txt.
+Proof of the finals version, 16 Dec 2026. gate_default, fuzz_*, attack_run.txt describe seller.py with the hash in seller_sha256.txt.
+gate_full, blind_*, mutants, buyer_gauntlet, latency and attack_run_vs_round1 were run just before the last-round fix (commit c8f4d17).
 
+gate_default.txt              python tools/gate.py: 28 checks, all pass
 gate_full.txt                 python tools/gate.py --full: 29 checks, all pass; held-out pools at the end
 fuzz_seed1.txt                python tools/fuzz.py --n 10000 --seed 1
 fuzz_junk_seed2.txt           python tools/fuzz.py --n 10000 --seed 2 --junk

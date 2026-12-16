@@ -48,7 +48,7 @@ The demo page has this as a calculator: type in your own volume and prices.
 
 ## What a store gains
 
-On the kit's 210 test buyers, same buyers and same seed: profit of ₹2,16,658 against ₹2,06,739 for the example seller
+On the kit's 210 test buyers, same buyers and same seed: profit of ₹2,16,759 against ₹2,06,739 for the example seller
 (+4.8%) and ₹2,08,703 for our Round 1 seller, with no broken rule and no conversation left hanging.
 
 ## Watching it

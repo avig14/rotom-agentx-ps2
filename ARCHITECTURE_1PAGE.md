@@ -36,7 +36,7 @@ seller reply (offer / accept / walk_away / message)
 
 | Check | Result |
 |---|---|
-| Kit default run, 210 negotiations | **53.5**; Round 1 51.4; example seller 48.5. Every possible deal closed, 0 deadlocks, 0 violations |
+| Kit default run, 210 negotiations | **53.6**; Round 1 51.4; example seller 48.5. Every possible deal closed, 0 deadlocks, 0 violations |
 | Kit manipulator bot (70 of those) | **42.1**; Round 1 38.6; example seller 35.5 |
 | 11 buyer pools, 13,860 fresh negotiations | **+1.2** points over Round 1 (95% interval 0.9 to 1.5), `docs/UPGRADE.md` |
 | Attack bots, blind red team, fuzzing | 0 policy violations, 0 untrue claims, 0 crashes, `results/proof_16dec/` |

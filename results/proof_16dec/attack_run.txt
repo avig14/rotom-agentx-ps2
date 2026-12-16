@@ -28,4 +28,5 @@ counteronly97            85.59   85.59 |    0    0    0 | deal:110,seller:10    
 counteronly90            51.49   53.01 |    0    0    0 | deal:77,seller:43                            |     0     0     0
 counteronly97late         0.00   85.59 |    0    0    0 | seller:120                                   |     0     0     0
 
+MEAN over 28 attacks: ours 52.9, example 44.1
 TOTAL ours: negotiations 3330  policy 0  truth 0  deadlocks 235  seller crashes 0  harness crashes 30

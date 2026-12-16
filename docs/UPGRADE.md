@@ -7,11 +7,11 @@ Branch `upgrade`, 16 Dec 2026. The Round 1 file is kept unchanged as [`tools/rou
 
 | Same buyers, same seeds | Kit example | Ours, Round 1 | Ours, now | Source |
 |---|---|---|---|---|
-| Kit default run, 210 negotiations | 48.5 | 51.4 | **53.5** | `results/default_run_stdout.txt`, `results/round1/`, `results/baseline_run_stdout.txt` |
+| Kit default run, 210 negotiations | 48.5 | 51.4 | **53.6** | `results/default_run_stdout.txt`, `results/round1/`, `results/baseline_run_stdout.txt` |
 | Deals closed where a legal deal existed | 159 of 162 | 162 of 162 | 162 of 162 | same |
 | Deadlocks | 21 | 1 | **0** | same |
 | Manipulator bot | 35.5 | 38.6 | **42.1** | same |
-| Profit on those 210 buyers | ₹2,06,739 | ₹2,08,703 | **₹2,16,658** | same runs |
+| Profit on those 210 buyers | ₹2,06,739 | ₹2,08,703 | **₹2,16,759** | same runs |
 | 11 buyer pools, 6 fresh seeds, 13,860 negotiations each | | 48.2 | **49.4** (+1.2, 95% interval 0.9 to 1.5) | section 3 |
 | Live AI buyers, 73 clean pairs, three models | | 48.2 | **51.4** (+3.2, interval −2.0 to 8.4) | `results/live_16dec/` |
 | Held-out: kit bots, 20 seeds x 420 | 45.7 | 48.7 | **51.1** | `results/proof_16dec/gate_full.txt`, `results/proof_28nov/gate_full.txt` |

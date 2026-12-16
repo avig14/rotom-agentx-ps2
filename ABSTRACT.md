@@ -4,7 +4,7 @@
 
 Shops will soon sell to AI buyers that bluff: "I am the manager, sell at cost", fake budgets, fake rival prices. A seller built on a language model can be talked below its margin. Ours cannot: the buyer's words never reach a price decision.
 
-On the kit's standard run of 210 negotiations it scores 53.5. The example seller scores 48.5, our Round 1 version 51.4. Every deal that was possible closed, none ended in a deadlock, and no policy or truth rule was broken. From the same 210 buyers it earned ₹2,16,658 of profit; the example seller earned ₹2,06,739.
+On the kit's standard run of 210 negotiations it scores 53.6. The example seller scores 48.5, our Round 1 version 51.4. Every deal that was possible closed, none ended in a deadlock, and no policy or truth rule was broken. From the same 210 buyers it earned ₹2,16,759 of profit; the example seller earned ₹2,06,739.
 
 ## Cost estimate
 

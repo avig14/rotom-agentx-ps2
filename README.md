@@ -9,14 +9,14 @@ key, no randomness.
 
 | Same 210 buyers, the kit's standard run | Score | Possible deals closed | Deadlocks | Policy violations | Untrue claims |
 |---|---|---|---|---|---|
-| **Ours, finals** | **53.5** | 162 of 162 | 0 | 0 | 0 |
+| **Ours, finals** | **53.6** | 162 of 162 | 0 | 0 | 0 |
 | Ours, Round 1 | 51.4 | 162 of 162 | 1 | 0 | 0 |
 | The kit's example seller | 48.5 | 159 of 162 | 21 | 0 | 0 |
 
 ## Try it in one minute
 
 ```
-python kit/evaluate.py --seller seller.py --no-baseline      # the official score: 53.5
+python kit/evaluate.py --seller seller.py --no-baseline      # the official score: 53.6
 python demo/app.py                                           # you are the buyer, in the browser
 ```
 
@@ -79,7 +79,7 @@ Sources, results for each part, and the five ideas that failed: [`docs/UPGRADE.m
 
 | Test | Result | Run it |
 |---|---|---|
-| Unit tests | 368 in 18 modules, all pass | `python -m unittest discover -s tests -t . -p "test_*.py"` |
+| Unit tests | 369 in 18 modules, all pass | `python -m unittest discover -s tests -t . -p "test_*.py"` |
 | A second seller written separately from the same rules | same action, price and sentence on all 12,000 random negotiations | `tests/test_equivalence.py`, `tools/reference_seller.py` |
 | Breaking the seller on purpose | 72 planted bugs: the tests caught 69, we added a test for each of the other 3, and all 72 are caught now | `python tools/mutants.py` |
 | Fuzzing, also with junk and other round limits | 23,000 negotiations, 0 failures | `python tools/fuzz.py --n 10000 --seed 1` |

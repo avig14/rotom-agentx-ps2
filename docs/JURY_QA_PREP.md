@@ -13,14 +13,14 @@ offer and walking away.
 
 **What is new compared with Round 1?** Three decisions fitted on 2,751 negotiations with real AI buyers: when to take a bid (optimal stopping), how to
 close a fair bid that may not be accepted as written (same total, legal split), and when a last offer is worth the risk.
-Kit score 53.5, up from 51.4 (`docs/UPGRADE.md`).
+Kit score 53.6, up from 51.4 (`docs/UPGRADE.md`).
 
 **What surprised you?** AI buyers hardly ever say yes: 15% of the offers they can afford. And half of the fair bids for several items are illegal to
 accept, because one line is under its own minimum.
 
 ## Results
 
-**What is your score?** 53.5 on the kit's standard run. The example seller has 48.5. Every possible deal closed, no deadlock, no violation
+**What is your score?** 53.6 on the kit's standard run. The example seller has 48.5. Every possible deal closed, no deadlock, no violation
 (`results/default_run_stdout.txt`). Against the manipulator bot: 42.1, the example seller 35.5.
 
 **Why not closer to 100?** 100 means that every buyer pays full list price for everything. If every buyer paid exactly its secret limit, the score would be about 58.

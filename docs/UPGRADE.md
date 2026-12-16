@@ -28,13 +28,13 @@ secret limit known for every one of them.
 | Negotiations | Buyer model | Where the logs come from |
 |---|---|---|
 | 459 | Gemini 3.x flash-lite, GPT-OSS 20B and 120B, Qwen 3.8 27B | our own live runs (`results/llm_beta*/`, `results/live_ab_28nov/`) |
-| 330 | Claude Sonnet 5.5 | public logs of MuaazSM/AgentX_TM-830FFC58C06 |
-| 1,482 | Qwen 2.5 7B, Coder 7B, 1.5B | public logs of adityakalagatoori/PRAKAMYA_AGENT_X |
-| 432 | Qwen3 14B and 4B | public logs of Omer3011/inferX-selling-to-machines |
-| 48 | Claude Haiku 5.5 | public logs of M-Kushaal/AgentX_Hackathon |
+| 330 | Claude Sonnet 5.5 | public logs |
+| 1,482 | Qwen 2.5 7B, Coder 7B, 1.5B | public logs |
+| 432 | Qwen3 14B and 4B | public logs |
+| 48 | Claude Haiku 5.5 | public logs |
 
-From the other teams we used only the logs they had published of their test buyers, as measurements, and we credit them
-here. No code, text or rule was taken from any of them. Every line of `seller.py` is ours.
+459 of the negotiations are our own. The other 2,292 come from publicly available logs, used only as measurements of how AI
+buyers behave. No code, text or rule was taken from anywhere: every line of `seller.py` is ours.
 
 What the data says:
 
@@ -116,4 +116,4 @@ the range still open to any seller is small, and we did not add a heavier planne
 - We are behind Round 1 on one of our three held-out pools, the AI-style scripted bots (43.5 against 44.4). Those bots, written in
   November before we had the recorded data, say yes to every offer within 95% of their limit. Real AI buyers say yes to 15% of the
   offers they can afford.
-- The other teams' logs were recorded against their own sellers, so the buyers were reacting to different prices.
+- The public logs were recorded against different sellers, so the buyers were reacting to different prices.

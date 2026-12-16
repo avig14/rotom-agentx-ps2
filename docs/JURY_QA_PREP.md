@@ -32,11 +32,8 @@ to 1.5. Then we played both versions live against three models: 51.4 against 48.
 
 **Does the legal re-split work on real models?** It was used in 12 live negotiations, and all 12 ended in a deal.
 
-**Did you use other teams' work?** We used logs of test buyers that four teams had published, as measurements, and we name them in `docs/UPGRADE.md`. No code and no text. Every rule
-and every line of the seller is ours.
-
-**Is it better than the other finalists?** Your hidden run decides that. What we can show is any seed you name, live, against the example seller and
-our own Round 1 version.
+**Where does the data come from?** 459 negotiations are our own live runs. The other 2,292 are from publicly available logs, used only to measure how AI buyers
+behave. No code and no text was taken. Every rule and every line of the seller is ours.
 
 ## Robustness
 

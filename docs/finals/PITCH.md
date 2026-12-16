@@ -1,5 +1,7 @@
 # The 10-minute pitch
 
+**There are two decks.** `docs/finals/rotom_finale_deck.html` is the animated one (open it in a browser; P shows the notes and the clock, B the backup slides). Its speaker notes are its own script. The text below follows the slide numbers of `rotom_finals.pptx`.
+
 Ten minutes, one laptop, no internet. Slides: `docs/finals/rotom_finals.pptx` (the notes hold the cues; a PDF is next to it). The
 demo does half of the talking. Times are targets: rehearse twice with a clock.
 Start the demo before you walk in: `python demo/app.py`, then open all four tabs once.

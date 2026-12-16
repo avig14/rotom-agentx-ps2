@@ -22,7 +22,7 @@ seller reply (offer / accept / walk_away / message)
 - **Floor** per unit = `ceil(max(cost / (1 - min_margin[category]), list x (1 - max_discount)))`.
 - **Ask.** `1 - ((t-1)/7)^0.5` of the room between floor and list: list price in round 1, floor by round 8 of 10, biggest steps first. A price never goes back up. If the buyer's raises keep growing and will pass our floor, our price barely moves; if its bids lie on one curve (a scripted buyer), we stop where that curve ends.
 - **Take.** Optimal stopping: predict the next bids (each raise about half of the last), the chance that the buyer leaves (0.5% plus 1% per round, plus 3% if it has stalled) and the chance that it says yes first (15%). If waiting is worth less than the legal bid on the table, take the bid.
-- **Close.** A fair bid that we may not sign as written comes back in a form we can: junk lines removed, or the same total split so that every line is legal. In the last round: take any legal bid; offer the floor only to a buyer whose last raise was 2% of list or more; otherwise leave, because leaving costs nothing and a deadlock costs 0.25.
+- **Close.** A fair bid that we may not sign as written comes back in a form we can: junk lines removed, or the same total split so that every line is legal. In the last round: take any legal bid; make a last offer only to a buyer on a schedule that may clear the floor, or to one whose last raise was 2% of list or more; otherwise leave, because leaving costs nothing and a deadlock costs 0.25.
 
 ## Safety invariants (each has tests)
 
@@ -41,7 +41,7 @@ seller reply (offer / accept / walk_away / message)
 | 11 buyer pools, 13,860 fresh negotiations | **+1.2** points over Round 1 (95% interval 0.9 to 1.5), `docs/UPGRADE.md` |
 | Attack bots, blind red team, fuzzing | 0 policy violations, 0 untrue claims, 0 crashes, `results/proof_16dec/` |
 | Live AI buyers (3 models) | 184 negotiations, 0 violations; on 73 clean pairs +3.2 points over Round 1 (interval −2.0 to 8.4), `results/live_16dec/` |
-| Speed | 0.72 ms per reply on average, 2.3 ms at the 99th percentile, idle laptop; no tokens |
+| Speed | 0.8 ms per reply on average, 2.6 ms at the 99th percentile, idle laptop; no tokens |
 
 ## Known limits
 

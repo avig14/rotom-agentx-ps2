@@ -1,7 +1,8 @@
 # What changed between Round 1 and the finals
 
 Branch `upgrade`, 16 Dec 2026. The Round 1 file is kept unchanged as [`tools/round1_seller.py`](../tools/round1_seller.py)
-(sha256 `8e937e78...f19f218`), so every comparison below can be run again.
+(sha256 `8e937e78...f19f218`), so the comparisons on the kit's bots and on our own bots can be run again. The seven pools that replay recorded AI buyers
+belong to an analysis tool outside this repository.
 
 ## In one table
 
@@ -14,11 +15,13 @@ Branch `upgrade`, 16 Dec 2026. The Round 1 file is kept unchanged as [`tools/rou
 | Profit on those 210 buyers | ₹2,06,739 | ₹2,08,703 | **₹2,16,759** | same runs |
 | 11 buyer pools, 6 fresh seeds, 13,860 negotiations each | | 48.2 | **49.4** (+1.2, 95% interval 0.9 to 1.5) | section 3 |
 | Live AI buyers, 73 clean pairs, three models | | 48.2 | **51.4** (+3.2, interval −2.0 to 8.4) | `results/live_16dec/` |
-| Held-out: kit bots, 20 seeds x 420 | 45.7 | 48.7 | **51.1** | `results/proof_16dec/gate_full.txt`, `results/proof_28nov/gate_full.txt` |
+| Held-out: kit bots, 20 seeds x 420 | 45.7 | 48.7 | **51.2** | `results/proof_16dec/gate_full.txt`, `results/proof_28nov/gate_full.txt` |
 | Held-out: hostile bots, 20 seeds x 420 | 43.2 | 45.1 | **47.5** | same |
 | Held-out: AI-style scripted bots, 20 seeds x 420 | 41.8 | **44.4** | 43.5 | same |
 | 28 attack bots, 3,330 negotiations | 44.1 | 47.4 | **52.9** | `results/proof_16dec/attack_run*.txt` |
 | Policy violations, untrue claims | 0, 0 | 0, 0 | 0, 0 | all runs |
+
+Two rows were measured with the version just before the last fix (section 3a): the 11 buyer pools and the live AI buyers.
 
 ## 1. We measured real AI buyers first
 
@@ -97,6 +100,21 @@ for the live result (96% yes) and because without it a fair bid could not be clo
 How much is left? If every buyer paid exactly its secret limit, the mean score would be about 58. But buyers also leave: a
 seller that was told every limit scored 51.0 in the same simulator, on seeds where our rules scored 50.2 and Round 1 49.4. So
 the range still open to any seller is small, and we did not add a heavier planner for it.
+
+This table was measured just before the last fix, which follows.
+
+## 3a. The last fix: deadlocks from asking a few rupees too much
+
+On ten seeds of the kit's bots (2,100 negotiations) the seller had two deadlocks. In both, the buyer followed a schedule, and our last offer was 4 and 9 rupees above what
+it would pay. Bids are rounded, so several curves fit them equally well, and we had trusted a single one. Now the last offer lies just under the lowest next bid of all the
+curves that fit, and the seller leaves only if even the highest stays under the floor.
+
+| 100 fresh seeds of the kit's bots, 21,000 negotiations | Before | After |
+|---|---|---|
+| Deadlocks | 15 | 11 |
+| Average score | 51.66 | 51.70 (+0.04, 95% interval 0.01 to 0.06) |
+
+On the ten seeds where the problem was found there is no deadlock any more. Some deadlocks remain possible, because some buyers never say yes and never leave.
 
 ## 4. Tried and left out
 

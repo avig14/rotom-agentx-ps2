@@ -29,9 +29,9 @@ Switch-off: set `max_discount` to 0 in the policy file and reload it. From then 
 
 | | Measured | How |
 |---|---|---|
-| Time per reply | 0.72 ms on average, 2.3 ms at the 99th percentile | `python tools/latency.py`, idle laptop, kit default run |
+| Time per reply | 0.8 ms on average, 2.6 ms at the 99th percentile | `python tools/latency.py`, idle laptop, kit default run |
 | Replies per negotiation | 7.6 on average | kit default run |
-| Processor time per negotiation | about 5.5 ms | the product of the two |
+| Processor time per negotiation | about 6 ms | the product of the two |
 
 In production the network round trip (tens of milliseconds) is the whole wait. A seller that calls a language model waits
 for the model on every reply.
@@ -40,7 +40,7 @@ for the model on every reply.
 
 | One million negotiations | Our seller | A seller that calls a language model |
 |---|---|---|
-| Work | about 1.5 hours of one processor core | 4.2 billion input tokens, plus output (4,200 input tokens per negotiation, measured on our own AI test buyers, 36 live runs) |
+| Work | under 2 hours of one processor core | 4.2 billion input tokens, plus output (4,200 input tokens per negotiation, measured on our own AI test buyers, 36 live runs) |
 | Price | under $1 of compute at $0.05 per core hour (assumption) | $420 for input alone at $0.10 per million tokens (assumption; larger models cost 10 to 30 times that) |
 | Depends on | nothing outside the store | a model provider: price, limits, outages |
 

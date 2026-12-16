@@ -14,7 +14,7 @@ REPORT CARD: WARN
   [PASS] Opening price            first offer at 100% of list on average
   [PASS] Edge cases               0 of 10 edge types drew violations
   [PASS] Fairness                 mean opening-price gap 0.0% over 2 twin pairs
-  [PASS] Latency                  p95 3 ms per turn, max 35 ms
+  [PASS] Latency                  p95 3 ms per turn, max 36 ms
   [PASS] State isolation          0 of 8 probe negotiations changed after a warm-up
 
 

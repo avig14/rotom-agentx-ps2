@@ -12,7 +12,7 @@ No model, no network, no key. A negotiation takes about eight replies of 0.7 mil
 
 ## Innovation
 
-1. **Measured on real AI buyers.** We studied 2,751 negotiations with buyers from five model families whose secret limits are known. They accept only 15% of the offers they can afford, their raises shrink, and then they leave.
+1. **Measured on real AI buyers.** We studied 2,751 negotiations with buyers from Gemini, GPT-OSS, Claude and Qwen whose secret limits are known. They accept only 15% of the offers they can afford, their raises shrink, and then they leave.
 2. **Optimal stopping.** So deals close when the seller takes the buyer's bid, and the question is when. Each round the seller weighs the bid on the table against the bids it expects next and the risk that the buyer leaves.
 3. **The legal re-split.** Half of the fair bids for several items are illegal to accept, because one line is under its own minimum. The seller hands the same total back with a legal split. Live models said yes 96% of the time, and all 12 full live negotiations that used it closed.
 4. **Words and numbers kept apart.** Same needs and same bids get the same replies, whatever the buyer says. That is tested, not promised. "Final offer" does predict that a buyer will leave; we measured it and left it out, because using it would let words change the outcome.

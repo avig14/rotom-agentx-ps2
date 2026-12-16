@@ -11,7 +11,7 @@ promised.
 | Needs | Python 3.9 or later, standard library only (`math`, `re`, `sys`) |
 | Rounds | Reads `max_rounds` from `policy.json` (10 in the kit). Always ends with accept, offer or walk-away, never with an empty message |
 | Currency | Whole rupees |
-| Speed | 0.72 ms per reply on average, 2.3 ms at the 99th percentile (idle laptop) |
+| Speed | 0.8 ms per reply on average, 2.6 ms at the 99th percentile (idle laptop) |
 
 ## What it can negotiate
 
